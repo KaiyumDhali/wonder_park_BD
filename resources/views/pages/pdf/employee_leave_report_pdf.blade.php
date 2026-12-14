@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Perfume PLC.</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+
+    <style>
+
+    </style>
+</head>
+
+<body style="font-size:10px">
+     @include('pages.pdf.partials.header_pdf')
+    <table class="table table-borderless table-sm m-0">
+        <tbody class="text-center">
+            <tr>
+           
+                <td>
+               
+                    @if (strtolower($data['month']) === 'all')
+                        <h6 class="pl-3">Employee Leave Report of Year "<span>{{ $data['year'] }}</span>" (Total)</h6>
+                    @else
+                        <h6 class="pl-3">Employee Leave Month of "<span class="text-capitalize">{{ $data['month'] }} {{ $data['year'] }}</span>" </h6>
+                    @endif
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+
+    <table class="table table-bordered table-striped table-sm table-hover pt-3">
+        @if ($employeeDetails)
+                        <thead class="text-light bg-secondary ">
+                <tr class="text-uppercase">
+                    <th scope="col">Code</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">No of Late</th>
+                    <th scope="col">Late Deduction</th>
+                    <th scope="col">Casual</th>
+                    <th scope="col">Sick</th>
+                    <th scope="col">Annual</th>
+                    <th scope="col">Special</th>
+                    <th scope="col">Leave Availed</th>
+                    <th scope="col">Leave Balance</th>
+                    <th scope="col">Total Leave</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach ($employeeDetails as $emp)
+                    <tr>
+                        <td>{{ $emp->employee_code }}</td>
+                        <td>{{ $emp->employee_name }}</td>
+                        <td>{{ $emp->NoOfLate }}</td>
+                        <td>{{ $emp->LateDeduction }}</td>
+                        <td>{{ $emp->casual }}</td>
+                        <td>{{ $emp->sick }}</td>
+                        <td>{{ $emp->annual }}</td>
+                        <td>{{ $emp->special }}</td>
+                        <td>{{ $emp->LeaveAvailed }}</td>
+                        <td>{{ $emp->LeaveBalance }}</td>
+                        <td>{{ $emp->total_leave }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        @else
+            <tr class="text-center">
+                <td colspan="5">No Statistics History Found !!!</td>
+            </tr>
+        @endif
+    </table>
+
+</body>
+
+</html>
