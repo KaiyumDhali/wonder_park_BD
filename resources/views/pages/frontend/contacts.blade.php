@@ -5,7 +5,7 @@
         @media only screen and (max-width: 767px) {
             section.contact-form-section h2 {
                 font-size: 28px;
-                color: #0e2a4e;
+                color: #0a2a2e;
                 font-weight: 800;
                 font-family: "Playfair Display";
             }
@@ -24,8 +24,7 @@
     </section>
 
     <!-- Contact Form section -->
-    <section class="contact-form-section light-bg mx-60 border-shape-top border-shape-bottom"
-        style="background-color: #d3d3d3!important;">
+    <section class="contact-form-section light-bg mx-60 border-shape-top border-shape-bottom">
         <div class="auto-container">
             <div class="sec-title">
                 <div class="sub-title">get in touch</div>

@@ -55,7 +55,7 @@
     </section>
 
     <!-- Welcome Section six -->
-    <section class="welcome-section-six light-bg mx-60 border-shape-top" style="background-color: #d3d3d3!important;">
+    <section class="welcome-section-six light-bg mx-60 border-shape-top">
         <div class="auto-container">
             <div class="row">
                 <div class="col-lg-6">
@@ -115,8 +115,7 @@
 
 
     <!-- Why Choose Us -->
-    <section class="why-choose-us-section light-bg mx-60 pt-0 border-shape-bottom"
-        style="background-color: #d3d3d3!important;">
+    <section class="why-choose-us-section light-bg mx-60 pt-0 border-shape-bottom">
         <div class="auto-container">
             <div class="title-box text-center">
                 <div class="sub-title">Our Features</div>
@@ -186,7 +185,7 @@
 
 
     <!-- Our Team -->
-    <section class="team-section light-bg mx-60 border-shape-top" style="background-color: #d3d3d3!important;">
+    <section class="team-section light-bg mx-60 border-shape-top">
         <div class="auto-container">
             <div class="top-content">
                 <div class="title-box">
@@ -261,7 +260,7 @@
 
 
     <!-- funfact section -->
-    <section class="funfact-section light-bg  mx-60 border-shape-bottom" style="background-color: #d3d3d3!important;">
+    <section class="funfact-section light-bg  mx-60 border-shape-bottom">
         <div class="auto-container">
             <div class="row">
                 <div class="col-lg-3 funfact-block">

@@ -9,8 +9,7 @@
         </div>
     </section>
     <!-- Rides Section -->
-    <section class="rides-section light-bg mx-60 py-5 border-shape-top border-shape-bottom"
-        style="background-color: #d3d3d3!important;">
+    <section class="rides-section light-bg mx-60 py-5 border-shape-top border-shape-bottom">
         <div class="auto-container">
             <!-- Entry Ticket -->
             <div class="title-box text-center pb-5">

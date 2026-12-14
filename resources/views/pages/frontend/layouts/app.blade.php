@@ -19,6 +19,12 @@
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&amp;display=swap" rel="stylesheet" />
 
+    <!-- Wonder Park premium fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="{{ asset('assets_2/css/wonderpark-premium.css') }}" as="style" />
+
     <link rel="shortcut icon" href="{{ asset('assets_2/images/favicon.png') }}" type="image/x-icon" />
     <link rel="icon" href="{{ asset('assets_2/images/favicon.png') }}" type="image/x-icon" />
 
@@ -130,12 +136,12 @@
     justify-content: center;
     border-radius: 50%;
     background: rgba(212, 175, 55, 0.12);
-    color: #d4af37;
+    color: #f4a62a;
     font-size: 17px;
 }
 
 .reservation-option:hover .res-icon {
-    background: #d4af37;
+    background: #f4a62a;
     color: #111;
 }
 
@@ -172,7 +178,7 @@
    Onno layout-e (jemon Apon Bhubon) ekই START/END block copy korlei hobe.
 ===================================================================== */
 :root {
-    --dd-accent: #DA3C3C;
+    --dd-accent: #D88A0E;
     --dd-accent-soft: rgba(218, 60, 60, .10);
 }
 
@@ -437,7 +443,7 @@
             <!-- Header Upper -->
             <div class="header-upper">
                 <div class="auto-container">
-                    <div class="inner-container" style="background-color: #d3d3d3!important;">
+                    <div class="inner-container">
                         <!--Logo-->
                         <div class="logo-box">
                             <div class="logo">
@@ -458,36 +464,31 @@
                                 <div class="collapse navbar-collapse show clearfix" id="navbarSupportedContent">
                                     <ul class="navigation">
                                         <li class="{{ request()->routeIs('frontend.home') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.home') }}"
-                                                style="{{ request()->routeIs('frontend.home') ? 'color:red;' : '' }}">
+                                            <a href="{{ route('frontend.home') }}">
                                                 Home
                                             </a>
                                         </li>
 
                                         <li class="{{ request()->routeIs('frontend.about') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.about') }}"
-                                                style="{{ request()->routeIs('frontend.about') ? 'color:red;' : '' }}">About
+                                            <a href="{{ route('frontend.about') }}">About
                                                 Us</a>
                                         </li>
 
                                         <li class="{{ request()->routeIs('frontend.rides') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.rides') }}"
-                                                style="{{ request()->routeIs('frontend.rides') ? 'color:red;' : '' }}">Our
+                                            <a href="{{ route('frontend.rides') }}">Our
                                                 Rides</a>
                                         </li>
 
                                         <li
                                             class="{{ request()->routeIs('frontend.spots', 'frontend.spot_details') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.spots') }}"
-                                                style="{{ request()->routeIs('frontend.spots', 'frontend.spot_details') ? 'color:red;' : '' }}">
+                                            <a href="{{ route('frontend.spots') }}">
                                                 Picnic Spots
                                             </a>
                                         </li>
 
                                         <li
                                             class="{{ request()->routeIs('frontend.rooms', 'frontend.room_details') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.rooms') }}"
-                                                style="{{ request()->routeIs('frontend.rooms', 'frontend.room_details') ? 'color:red;' : '' }}">Rooms</a>
+                                            <a href="{{ route('frontend.rooms') }}">Rooms</a>
                                         </li>
 
                                         {{-- OTHER SERVICES dropdown: protyek href="#" er jaygay nijer route boshan. Parent-er active check-e route naam milie nin (ekhon other_services). --}}
@@ -538,24 +539,20 @@
                                         <!--</li>-->
 
                                         <li class="{{ request()->routeIs('frontend.photo') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.photo') }}"
-                                                style="{{ request()->routeIs('frontend.photo') ? 'color:red;' : '' }}">Gallery</a>
+                                            <a href="{{ route('frontend.photo') }}">Gallery</a>
                                         </li>
 
                                         <li class="{{ request()->routeIs('frontend.video') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.video') }}"
-                                                style="{{ request()->routeIs('frontend.video') ? 'color:red;' : '' }}">Video</a>
+                                            <a href="{{ route('frontend.video') }}">Video</a>
                                         </li>
 
                                         <li
                                             class="{{ request()->routeIs('frontend.blogs', 'frontend.blog_details') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.blogs') }}"
-                                                style="{{ request()->routeIs('frontend.blogs', 'frontend.blog_details') ? 'color:red;' : '' }}">Blog</a>
+                                            <a href="{{ route('frontend.blogs') }}">Blog</a>
                                         </li>
 
                                         <li class="{{ request()->routeIs('frontend.contacts') ? 'current' : '' }}">
-                                            <a href="{{ route('frontend.contacts') }}"
-                                                style="{{ request()->routeIs('frontend.contacts') ? 'color:red;' : '' }}">Contact</a>
+                                            <a href="{{ route('frontend.contacts') }}">Contact</a>
                                         </li>
 
                                     </ul>
@@ -597,8 +594,8 @@
             <!-- Sticky Header  -->
             <div class="sticky-header">
                 <div class="header-upper">
-                    <div class="auto-container" style="background-color: #d3d3d3!important;">
-                        <div class="inner-container" style="background-color: #d3d3d3!important;">
+                    <div class="auto-container">
+                        <div class="inner-container">
                             <!--Logo-->
                             <div class="logo-box">
                                 <div class="logo">
@@ -1035,6 +1032,8 @@
     </script>
     <!-- OTHER SERVICES DROPDOWN: END -->
 
+    <!-- Wonder Park premium design layer (must stay last) -->
+    <link href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=1" rel="stylesheet" />
 </body>
 
 </html>

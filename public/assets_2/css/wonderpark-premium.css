@@ -1,0 +1,768 @@
+/* =====================================================================
+   WONDER PARK & ECO RESORT — PREMIUM DESIGN LAYER
+   ---------------------------------------------------------------------
+   Eta layout-er sheshe (body-r nichey) load hoy, tai page-er inline
+   <style> block-er upor-o jite jay. Blade/PHP logic ekdom chhui ni.
+   Rong/font badlate hole shudhu nicher :root token gulo change korun.
+
+   Palette  : Lagoon (deep teal) + Marigold (genda phul) + Hibiscus
+   Fonts    : Fraunces (headline) + Figtree (body)
+              Bangla: Noto Serif Bengali / Hind Siliguri
+   Signature: "Ticket" style booking bar (hero-te)
+===================================================================== */
+
+/* ---------------------------------------------------------------
+   1. TOKENS
+--------------------------------------------------------------- */
+:root {
+    --wp-ink: #04191d;
+    --wp-lagoon: #06262b;
+    --wp-jade: #0b3a3c;
+    --wp-reed: #165a5c;
+    --wp-mist: #eef6f4;
+    --wp-mist-2: #e1eeeb;
+    --wp-line: #cfe1dd;
+    --wp-sun: #f4a62a;
+    --wp-sun-light: #f8c46b;
+    --wp-sun-deep: #d88a0e;
+    --wp-hibiscus: #e8506a;
+    --wp-text: #0a2a2e;
+    --wp-muted: #4d6b6b;
+    --wp-on-dark: #e6f0ee;
+    --wp-on-dark-muted: #9fb8b5;
+
+    --wp-font-display: 'Fraunces', 'Noto Serif Bengali', Georgia, serif;
+    --wp-font-body: 'Figtree', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --wp-radius-sm: 12px;
+    --wp-radius: 20px;
+    --wp-radius-lg: 32px;
+    --wp-shadow: 0 24px 60px -24px rgba(4, 25, 29, .45);
+    --wp-shadow-soft: 0 12px 32px -16px rgba(4, 25, 29, .35);
+    --wp-ease: cubic-bezier(.22, 1, .36, 1);
+
+    /* ---- purano token gulo-ke notun palette-e remap ---- */
+    --theme-color: var(--wp-sun);
+    --brand-red: var(--wp-sun-deep);
+    --brand-red-dark: #b87106;
+    --brand-red-soft: rgba(244, 166, 42, .16);
+    --brand-red-on-dark: var(--wp-sun);
+    --brand-navy: var(--wp-lagoon);
+    --brand-maroon: var(--wp-jade);
+    --dd-accent: var(--wp-sun-deep);
+    --dd-accent-soft: rgba(244, 166, 42, .14);
+
+    /* package / wedding / shooting / restaurant pages */
+    --pkg-primary: var(--wp-sun); --pkg-primary-light: var(--wp-sun-light); --pkg-primary-dark: var(--wp-sun-deep);
+    --pkg-dark: var(--wp-lagoon); --pkg-ink: var(--wp-text); --pkg-body: #3f5c5c; --pkg-muted: #5e7a7a;
+    --pkg-cream: var(--wp-mist); --pkg-line: rgba(6, 38, 43, .10);
+
+    --we-primary: var(--wp-sun); --we-primary-light: var(--wp-sun-light); --we-primary-dark: var(--wp-sun-deep);
+    --we-dark: var(--wp-lagoon); --we-ink: var(--wp-text); --we-body: #3f5c5c; --we-muted: #5e7a7a;
+    --we-cream: var(--wp-mist); --we-line: rgba(6, 38, 43, .10);
+
+    --rd-primary: var(--wp-sun); --rd-primary-light: var(--wp-sun-light); --rd-primary-dark: var(--wp-sun-deep);
+    --rd-dark: var(--wp-lagoon); --rd-ink: var(--wp-text); --rd-body: #3f5c5c; --rd-muted: #5e7a7a;
+    --rd-cream: var(--wp-mist); --rd-line: rgba(6, 38, 43, .10);
+
+    /* room details page */
+    --room-ink: var(--wp-text); --room-ivory: var(--wp-mist); --room-gold: var(--wp-sun-deep);
+    --room-gold-soft: rgba(244, 166, 42, .16); --room-sage: var(--wp-mist-2); --room-muted: var(--wp-muted);
+    --room-border: var(--wp-line); --room-danger: #c23b53; --room-danger-bg: #fcebee;
+    --room-shadow: 0 18px 40px rgba(4, 25, 29, .10);
+    --font-display: var(--wp-font-display);
+    --font-body: var(--wp-font-body);
+}
+
+/* ---------------------------------------------------------------
+   2. BASE
+--------------------------------------------------------------- */
+html { scroll-behavior: smooth; }
+
+html body.dark_bg {
+    background-color: var(--wp-lagoon);
+    background-image:
+        radial-gradient(1200px 600px at 85% -10%, rgba(244, 166, 42, .10), transparent 60%),
+        radial-gradient(900px 700px at -10% 40%, rgba(22, 90, 92, .35), transparent 60%);
+    background-attachment: fixed;
+    color: var(--wp-on-dark);
+    font-family: var(--wp-font-body);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html body.dark_bg p,
+html body.dark_bg li,
+html body.dark_bg a,
+html body.dark_bg td,
+html body.dark_bg th,
+html body.dark_bg label,
+html body.dark_bg input,
+html body.dark_bg select,
+html body.dark_bg textarea,
+html body.dark_bg button,
+html body.dark_bg .text {
+    font-family: var(--wp-font-body);
+}
+
+html body.dark_bg h1,
+html body.dark_bg h2,
+html body.dark_bg h3,
+html body.dark_bg h4,
+html body.dark_bg h5,
+html body.dark_bg h6,
+html body.dark_bg .banner-title,
+html body.dark_bg .sec-title,
+html body.dark_bg .widget-title {
+    font-family: var(--wp-font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
+}
+
+html body.dark_bg a { transition: color .25s var(--wp-ease), background-color .25s var(--wp-ease), border-color .25s var(--wp-ease), transform .25s var(--wp-ease); }
+
+::selection { background: var(--wp-sun); color: var(--wp-ink); }
+
+:focus-visible {
+    outline: 3px solid var(--wp-sun);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+html body.dark_bg .auto-container { max-width: 1260px; }
+
+/* ---------------------------------------------------------------
+   3. HEADER  (floating light pill — existing logo sob somoy porbe)
+--------------------------------------------------------------- */
+html body.dark_bg .main-header { top: 22px; }
+
+html body.dark_bg .main-header .header-upper .inner-container,
+html body.dark_bg .main-header .header-upper .auto-container,
+html body.dark_bg .sticky-header .header-upper .auto-container,
+html body.dark_bg .sticky-header .header-upper .inner-container {
+    background-color: transparent !important;
+}
+
+html body.dark_bg .main-header .header-upper .inner-container {
+    background: rgba(238, 246, 244, .94) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 999px;
+    min-height: 76px;
+    padding: 0 14px 0 30px;
+    box-shadow: 0 18px 50px -18px rgba(4, 25, 29, .55);
+}
+
+html body.dark_bg .main-menu .inner-container { margin-bottom: 0; }
+
+html body.dark_bg .main-menu .navigation { margin-left: 28px; }
+
+html body.dark_bg .main-menu .navigation > li {
+    padding: 20px 0;
+    margin-right: 6px;
+}
+
+html body.dark_bg .main-menu .navigation > li > a {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--wp-font-body);
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--wp-text) !important;
+    padding: 11px 16px;
+    border-radius: 999px;
+}
+
+html body.dark_bg .main-menu .navigation > li > a:hover {
+    background: rgba(11, 58, 60, .08);
+    color: var(--wp-jade) !important;
+}
+
+html body.dark_bg .main-menu .navigation > li.current > a {
+    text-decoration: none !important;
+    background: var(--wp-lagoon);
+    color: var(--wp-sun) !important;
+}
+
+/* Sticky header */
+html body.dark_bg .sticky-header {
+    background: transparent;
+    box-shadow: none;
+    padding: 12px 0 0;
+}
+html body.dark_bg .fixed-header .sticky-header { background: transparent; }
+
+/* Reservation button + dropdown */
+html body.dark_bg .reservation-menu {
+    background: var(--wp-ink);
+    border: 1px solid rgba(244, 166, 42, .28);
+    border-radius: var(--wp-radius);
+}
+html body.dark_bg .reservation-option:hover { background: rgba(244, 166, 42, .12); }
+html body.dark_bg .res-icon { background: rgba(244, 166, 42, .14); color: var(--wp-sun); }
+html body.dark_bg .reservation-option:hover .res-icon { background: var(--wp-sun); color: var(--wp-ink); }
+html body.dark_bg .res-title { font-family: var(--wp-font-body); }
+
+/* Mobile menu */
+html body.dark_bg .mobile-nav-toggler {
+    background: var(--wp-lagoon);
+    color: var(--wp-sun);
+    width: 46px; height: 46px; line-height: 46px;
+}
+html body.dark_bg .mobile-menu .menu-box {
+    background: var(--wp-ink);
+    border-left: 1px solid rgba(244, 166, 42, .2);
+}
+html body.dark_bg .mobile-menu .navigation li > a {
+    color: var(--wp-on-dark) !important;
+    font-family: var(--wp-font-body);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+}
+html body.dark_bg .mobile-menu .navigation li.current > a { color: var(--wp-sun) !important; }
+html body.dark_bg .mobile-menu .close-btn { color: var(--wp-sun); }
+
+/* ---------------------------------------------------------------
+   4. BUTTONS
+--------------------------------------------------------------- */
+html body.dark_bg .theme-btn.btn-style-one,
+html body.dark_bg .btn-style-one {
+    background: var(--wp-sun);
+    color: var(--wp-ink) !important;
+    border-radius: 999px;
+    padding: 15px 30px;
+    text-transform: none;
+    letter-spacing: .01em;
+    font-family: var(--wp-font-body);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    box-shadow: 0 14px 28px -14px rgba(216, 138, 14, .9);
+    border: 0;
+}
+html body.dark_bg .btn-style-one:before {
+    background-color: var(--wp-ink);
+    border-radius: 999px;
+}
+html body.dark_bg .btn-style-one:hover { color: var(--wp-sun) !important; transform: translateY(-2px); }
+html body.dark_bg .btn-style-one i { color: inherit; }
+
+html body.dark_bg .btn-style-two {
+    background: transparent;
+    color: var(--wp-on-dark) !important;
+    border: 1.5px solid rgba(255, 255, 255, .45);
+    border-radius: 999px;
+    padding: 14px 28px;
+    text-transform: none;
+    letter-spacing: .01em;
+    font-family: var(--wp-font-body);
+    font-size: 16px;
+    font-weight: 700;
+}
+html body.dark_bg .btn-style-two:before { background-color: var(--wp-sun); border-radius: 999px; }
+html body.dark_bg .btn-style-two:hover { color: var(--wp-ink) !important; border-color: var(--wp-sun); }
+
+html body.dark_bg .light-bg .btn-style-two {
+    color: var(--wp-text) !important;
+    border-color: var(--wp-text);
+}
+html body.dark_bg .light-bg .btn-style-two:hover { color: var(--wp-ink) !important; border-color: var(--wp-sun); }
+
+html body.dark_bg .btn-style-three {
+    background: var(--wp-hibiscus);
+    color: #fff !important;
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: .01em;
+    font-weight: 700;
+}
+
+html body.dark_bg .scroll-to-top {
+    background: var(--wp-sun);
+    color: var(--wp-ink);
+    border-radius: 50%;
+    box-shadow: 0 14px 30px -10px rgba(244, 166, 42, .7);
+}
+html body.dark_bg .scroll-to-top:hover { background: var(--wp-ink); color: var(--wp-sun); }
+
+/* ---------------------------------------------------------------
+   5. SECTION HEADINGS
+--------------------------------------------------------------- */
+html body.dark_bg .sub-title {
+    text-transform: none;
+    letter-spacing: .02em;
+    font-family: var(--wp-font-body);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--wp-sun-deep);
+    padding: 0 0 0 20px;
+}
+html body.dark_bg .sub-title:before {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--wp-sun);
+    left: 0; bottom: auto; top: 50%;
+    transform: translateY(-50%);
+}
+html body.dark_bg .text-center .sub-title { padding: 0 0 0 20px; }
+html body.dark_bg .text-center .sub-title:after { display: none; }
+html body.dark_bg .text-light .sub-title,
+html body.dark_bg .room-section .sub-title,
+html body.dark_bg .title-box.text-light .sub-title { color: var(--wp-sun); }
+
+html body.dark_bg .sec-title {
+    font-size: clamp(34px, 4.4vw, 56px);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--wp-text);
+    margin-bottom: 36px;
+}
+html body.dark_bg .text-light .sec-title,
+html body.dark_bg .room-section .sec-title,
+html body.dark_bg .title-box.text-light .sec-title,
+html body.dark_bg .text-light-dark .sec-title { color: var(--wp-mist); }
+html body.dark_bg .sec-title .style-two { font-family: var(--wp-font-display); font-style: italic; color: var(--wp-sun-deep); }
+
+/* ---------------------------------------------------------------
+   6. HERO  — soft lagoon wash + "ticket" booking bar
+--------------------------------------------------------------- */
+html body.dark_bg .banner-section .swiper-slide:before {
+    opacity: 1;
+    background:
+        linear-gradient(100deg, rgba(4, 25, 29, .92) 0%, rgba(4, 25, 29, .62) 46%, rgba(4, 25, 29, .12) 100%),
+        linear-gradient(0deg, rgba(4, 25, 29, .75) 0%, transparent 38%);
+}
+html body.dark_bg .banner-section .background-text { display: none; }
+
+html body.dark_bg h1.banner-title {
+    font-family: var(--wp-font-display);
+    font-size: clamp(44px, 7vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 6px 40px rgba(4, 25, 29, .45);
+}
+html body.dark_bg .banner-section .inner > .text:not(.highlight-text) {
+    max-width: 560px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--wp-on-dark);
+    opacity: .92;
+}
+html body.dark_bg .highlight-text {
+    animation: none;
+    text-shadow: none;
+    letter-spacing: 0;
+    font-family: var(--wp-font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 26px;
+    color: var(--wp-sun);
+}
+html body.dark_bg .highlight-text::after { display: none; }
+
+html body.dark_bg .video-btn a,
+html body.dark_bg .overlay-link.play-now {
+    background: var(--wp-sun);
+    color: var(--wp-ink);
+}
+
+/* Ticket booking bar */
+html body.dark_bg .stable-booking-wrapper { bottom: 44px; }
+
+html body.dark_bg .stable-booking-box {
+    position: relative;
+    background: var(--wp-mist);
+    border: 0;
+    border-radius: var(--wp-radius);
+    padding: 26px 40px 8px;
+    box-shadow: 0 30px 70px -20px rgba(4, 25, 29, .7);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    /* ticket notches on both sides */
+    -webkit-mask:
+        radial-gradient(circle 15px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 15px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+    mask:
+        radial-gradient(circle 15px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 15px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+}
+html body.dark_bg .stable-booking-box label {
+    color: var(--wp-muted);
+    font-family: var(--wp-font-body);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    margin-bottom: 6px;
+}
+html body.dark_bg .booking-input,
+html body.dark_bg .stable-booking-box .booking-input {
+    background: #fff;
+    color: var(--wp-text);
+    border: 1.5px solid var(--wp-line);
+    border-radius: 14px;
+    font-weight: 600;
+}
+html body.dark_bg .booking-input:focus {
+    border-color: var(--wp-sun);
+    box-shadow: 0 0 0 4px rgba(244, 166, 42, .22);
+    outline: 0;
+}
+html body.dark_bg .stable-booking-box .theme-btn { width: 100%; height: var(--field-height, 55px); }
+
+/* ---------------------------------------------------------------
+   7. LIGHT PANELS (inset sections)
+--------------------------------------------------------------- */
+html body.dark_bg .light-bg,
+html body.dark_bg section.light-bg {
+    background-color: var(--wp-mist) !important;
+    color: var(--wp-muted);
+    border-radius: var(--wp-radius-lg);
+}
+html body.dark_bg .border-shape-top:before,
+html body.dark_bg .border-shape-bottom:before { display: none; }
+html body.dark_bg .border-shape-top { border-top-left-radius: var(--wp-radius-lg); border-top-right-radius: var(--wp-radius-lg); }
+html body.dark_bg .border-shape-bottom { border-bottom-left-radius: var(--wp-radius-lg); border-bottom-right-radius: var(--wp-radius-lg); }
+
+html body.dark_bg .light-bg h1,
+html body.dark_bg .light-bg h2,
+html body.dark_bg .light-bg h3,
+html body.dark_bg .light-bg h4,
+html body.dark_bg .light-bg h5,
+html body.dark_bg .light-bg h6 { color: var(--wp-text); }
+html body.dark_bg .light-bg .text,
+html body.dark_bg .light-bg p { color: var(--wp-muted); }
+
+/* ---------------------------------------------------------------
+   8. CARDS & CONTENT BLOCKS
+--------------------------------------------------------------- */
+/* Amenities */
+html body.dark_bg .amenities-section .amenities-block .inner-box .icon {
+    background: var(--wp-lagoon);
+    color: var(--wp-sun);
+    border-radius: 20px;
+}
+html body.dark_bg .amenities-section .amenities-block .inner-box:hover .icon {
+    background: var(--wp-sun);
+    color: var(--wp-ink);
+    transform: translateY(-4px) rotate(-4deg);
+}
+html body.dark_bg .amenities-block h4,
+html body.dark_bg .amenities-block h3 { font-size: 24px; color: var(--wp-text); }
+
+/* Rooms */
+html body.dark_bg .room-section,
+html body.dark_bg .room-section p,
+html body.dark_bg .room-section li { color: var(--wp-on-dark); }
+html body.dark_bg .room-block-two .image { border-radius: var(--wp-radius); box-shadow: var(--wp-shadow); }
+html body.dark_bg .room-block-two .text {
+    background: var(--wp-sun);
+    color: var(--wp-ink);
+    font-family: var(--wp-font-body);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0;
+    border-radius: 999px;
+    width: auto;
+    min-width: 150px;
+    padding: 0 22px;
+    height: 48px;
+    line-height: 48px;
+}
+html body.dark_bg .room-block-two h3,
+html body.dark_bg .room-block-two h3 a {
+    color: var(--wp-mist);
+    font-family: var(--wp-font-display);
+    font-weight: 600;
+    font-size: 30px;
+}
+html body.dark_bg .room-block-two h3 a:hover { color: var(--wp-sun); }
+html body.dark_bg .room-block-two .icon-list ul li { color: var(--wp-on-dark-muted); }
+
+/* Filter tabs */
+html body.dark_bg .filter-tabs li {
+    font-family: var(--wp-font-body);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--wp-on-dark);
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    margin: 0 4px 8px;
+    cursor: pointer;
+}
+html body.dark_bg .filter-tabs li:before,
+html body.dark_bg .filter-tabs li:after { display: none; }
+html body.dark_bg .filter-tabs li.active,
+html body.dark_bg .filter-tabs li:hover {
+    background: var(--wp-sun);
+    border-color: var(--wp-sun);
+    color: var(--wp-ink);
+}
+
+/* News / blog */
+html body.dark_bg .news-block .inner-box {
+    background: #fff;
+    border-radius: var(--wp-radius);
+    overflow: hidden;
+    box-shadow: var(--wp-shadow-soft);
+    transition: transform .4s var(--wp-ease), box-shadow .4s var(--wp-ease);
+}
+html body.dark_bg .news-block .inner-box:hover { transform: translateY(-6px); box-shadow: var(--wp-shadow); }
+html body.dark_bg .news-block .date {
+    background: var(--wp-sun);
+    color: var(--wp-ink);
+    border-radius: 14px;
+    font-weight: 800;
+}
+html body.dark_bg .news-block .lower-content { background: #fff; }
+html body.dark_bg .news-block h3,
+html body.dark_bg .news-block h4,
+html body.dark_bg .news-block h3 a,
+html body.dark_bg .news-block h4 a { color: var(--wp-text); font-family: var(--wp-font-display); }
+html body.dark_bg .news-block h3 a:hover,
+html body.dark_bg .news-block h4 a:hover { color: var(--wp-sun-deep); }
+html body.dark_bg .post-meta, html body.dark_bg .post-meta li, html body.dark_bg .post-meta a { color: var(--wp-muted); }
+html body.dark_bg .link-btn a { font-weight: 700; }
+
+/* Testimonials */
+html body.dark_bg .testimonial-block {
+    background: #fff;
+    border-radius: var(--wp-radius);
+    box-shadow: var(--wp-shadow-soft);
+    padding: 34px;
+}
+html body.dark_bg .testimonial-block h3 { color: var(--wp-text); font-size: 22px; }
+html body.dark_bg .testimonial-block h3 .quote { color: var(--wp-sun); }
+html body.dark_bg .testimonial-block .text { color: var(--wp-muted); }
+html body.dark_bg .testimonial-block .author-info .name,
+html body.dark_bg .testimonial-block .name { color: var(--wp-text); font-weight: 700; }
+html body.dark_bg .testimonial-block .author-thumb img { border-radius: 50%; }
+
+/* Funfact / counters */
+html body.dark_bg section.funfact-section span.count-text,
+html body.dark_bg section.funfact-section-two span.count-text {
+    font-family: var(--wp-font-display);
+    color: var(--wp-sun);
+    font-weight: 600;
+}
+
+/* Call to action */
+html body.dark_bg section.cta-section .bg-image:before { background: linear-gradient(100deg, rgba(4, 25, 29, .88), rgba(11, 58, 60, .55)); }
+html body.dark_bg section.cta-section .text { font-family: var(--wp-font-display); font-weight: 500; }
+
+/* Gallery overlays */
+html body.dark_bg .gallery-overlay .overlay-box:before { background: linear-gradient(0deg, rgba(4, 25, 29, .85), rgba(11, 58, 60, .35)); }
+html body.dark_bg .gallery-overlay .icon,
+html body.dark_bg .gallery-overlay .link { color: var(--wp-sun); }
+html body.dark_bg .gallery-overlay .inner-box,
+html body.dark_bg .masonry-item .inner-box img,
+html body.dark_bg .footer-gallery .image { border-radius: var(--wp-radius-sm); overflow: hidden; }
+
+/* Bootstrap cards used on rides / spots / zone pages */
+html body.dark_bg .card {
+    border: 1px solid var(--wp-line);
+    border-radius: var(--wp-radius);
+    box-shadow: var(--wp-shadow-soft);
+    overflow: hidden;
+}
+html body.dark_bg .badge-ribbon,
+html body.dark_bg .price-tag {
+    background: var(--wp-sun);
+    color: var(--wp-ink);
+    font-weight: 800;
+    border-radius: 999px;
+}
+html body.dark_bg .text-primary { color: var(--wp-sun-deep) !important; }
+html body.dark_bg .text-danger { color: var(--wp-hibiscus) !important; }
+html body.dark_bg .fa-star { color: var(--wp-sun); }
+
+/* ---------------------------------------------------------------
+   9. INNER PAGE TITLE BANNER
+--------------------------------------------------------------- */
+html body.dark_bg .page-title {
+    padding: 230px 0 120px;
+    background-position: center;
+    isolation: isolate;
+}
+html body.dark_bg .page-title:before {
+    content: "";
+    position: absolute; inset: 0; z-index: -1;
+    background:
+        linear-gradient(0deg, var(--wp-lagoon) 0%, rgba(6, 38, 43, .55) 45%, rgba(4, 25, 29, .78) 100%);
+}
+html body.dark_bg .page-title h1 {
+    font-family: var(--wp-font-display);
+    font-size: clamp(40px, 6.4vw, 84px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    color: #fff;
+}
+html body.dark_bg .page-sub-text { color: var(--wp-on-dark); }
+
+/* ---------------------------------------------------------------
+   10. FORMS
+--------------------------------------------------------------- */
+html body.dark_bg .form-control,
+html body.dark_bg .form-select,
+html body.dark_bg .shad-input,
+html body.dark_bg textarea,
+html body.dark_bg select {
+    border: 1.5px solid var(--wp-line);
+    border-radius: 14px;
+    color: var(--wp-text);
+    transition: border-color .25s var(--wp-ease), box-shadow .25s var(--wp-ease);
+}
+html body.dark_bg .form-control:focus,
+html body.dark_bg .form-select:focus,
+html body.dark_bg .shad-input:focus,
+html body.dark_bg textarea:focus,
+html body.dark_bg select:focus {
+    border-color: var(--wp-sun);
+    box-shadow: 0 0 0 4px rgba(244, 166, 42, .22);
+    outline: 0;
+}
+html body.dark_bg .form-label,
+html body.dark_bg .shad-label { font-weight: 700; color: var(--wp-text); }
+html body.dark_bg .required { color: var(--wp-hibiscus); }
+html body.dark_bg .btn-primary,
+html body.dark_bg button[type="submit"].btn {
+    background: var(--wp-sun);
+    border-color: var(--wp-sun);
+    color: var(--wp-ink);
+    font-weight: 800;
+    border-radius: 999px;
+}
+html body.dark_bg .btn-primary:hover { background: var(--wp-ink); border-color: var(--wp-ink); color: var(--wp-sun); }
+html body.dark_bg .nice-select { border-radius: 14px; border-color: var(--wp-line); }
+
+/* ---------------------------------------------------------------
+   11. FOOTER
+--------------------------------------------------------------- */
+html body.dark_bg .main-footer {
+    background: var(--wp-ink);
+    border-top-left-radius: var(--wp-radius-lg);
+    border-top-right-radius: var(--wp-radius-lg);
+    margin-top: 70px;
+    position: relative;
+    overflow: hidden;
+}
+html body.dark_bg .main-footer:before {
+    content: "";
+    position: absolute; left: 50%; top: -240px; width: 900px; height: 480px;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(244, 166, 42, .16), transparent);
+    pointer-events: none;
+}
+html body.dark_bg .main-footer h3.widget-title {
+    font-family: var(--wp-font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--wp-mist);
+}
+html body.dark_bg .contact-widget table,
+html body.dark_bg .contact-widget table tr td a,
+html body.dark_bg .widget.links-widget .widget-content ul li a { color: var(--wp-on-dark-muted); font-size: 17px; }
+html body.dark_bg .contact-widget table tr td a:hover,
+html body.dark_bg .widget.links-widget .widget-content ul li a:hover { color: var(--wp-sun); }
+html body.dark_bg .boder-bottom-four { border-bottom: 1px solid rgba(255, 255, 255, .10); }
+html body.dark_bg .footer-bottom .text { color: var(--wp-on-dark-muted) !important; font-size: 15px; }
+html body.dark_bg .footer-gallery .image { border-radius: 16px; overflow: hidden; margin-bottom: 24px; }
+
+html body.dark_bg .main-footer .social-links a {
+    width: 48px; height: 48px;
+    display: inline-grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .2);
+    color: var(--wp-on-dark) !important;
+    font-size: 18px;
+}
+html body.dark_bg .main-footer .social-links a:hover {
+    background: var(--wp-sun);
+    border-color: var(--wp-sun);
+    color: var(--wp-ink) !important;
+    transform: translateY(-3px);
+}
+html body.dark_bg .main-footer .social-links { gap: 14px !important; }
+
+/* ---------------------------------------------------------------
+   12. SINGLE-PAGE EXTRAS (packages / wedding / shoot / restaurant)
+--------------------------------------------------------------- */
+html body.dark_bg .we-pkg-tag,
+html body.dark_bg .rd-venue-tag { background: var(--wp-sun); color: var(--wp-ink); border-radius: 999px; font-weight: 800; }
+html body.dark_bg .we-pkg-price,
+html body.dark_bg .rd-dish-price { font-family: var(--wp-font-display); color: var(--wp-sun-deep); font-weight: 600; }
+html body.dark_bg .rd-venue-overlay { background: linear-gradient(0deg, rgba(4, 25, 29, .88), transparent 65%); }
+
+/* ---------------------------------------------------------------
+   13. RESPONSIVE
+--------------------------------------------------------------- */
+@media (max-width: 991px) {
+    html body.dark_bg .main-header { top: 12px; }
+    html body.dark_bg .main-header .header-upper .inner-container { border-radius: 28px; padding: 6px 14px 6px 20px; }
+    html body.dark_bg .stable-booking-box { padding: 22px 20px 6px; }
+    html body.dark_bg .stable-booking-wrapper { bottom: 20px; }
+    html body.dark_bg .page-title { padding: 170px 0 80px; }
+}
+@media (max-width: 575px) {
+    html body.dark_bg { font-size: 16px; }
+    html body.dark_bg .sec-title { margin-bottom: 26px; }
+    html body.dark_bg .light-bg, html body.dark_bg section.light-bg { border-radius: 24px; }
+}
+
+/* ---------------------------------------------------------------
+   14. ACCESSIBILITY
+--------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    html body.dark_bg *, html body.dark_bg *:before, html body.dark_bg *:after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ---------------------------------------------------------------
+   15. REFINEMENTS
+--------------------------------------------------------------- */
+/* Header: nav + Reservation button ek line-e thakbe */
+html body.dark_bg .main-header .header-upper .inner-container { flex-wrap: nowrap; }
+html body.dark_bg .main-header .header-upper .navbar-right { margin-left: 14px; }
+html body.dark_bg .main-menu .navigation { margin-left: 10px; flex-wrap: nowrap; }
+html body.dark_bg .main-menu .navigation > li { margin-right: 0; }
+html body.dark_bg .main-menu .navigation > li > a { padding: 11px 13px; white-space: nowrap; }
+html body.dark_bg .main-header .header-upper .logo-box .logo img { max-height: 54px; width: auto; }
+
+/* Hero content apple-r nichey namiye debo, jeno header-er sathe na legey jay */
+html body.dark_bg .banner-section .content-box { padding-top: 130px; padding-bottom: 150px; }
+
+/* Slider arrow gulo booking bar-er upore uthe jak */
+html body.dark_bg .banner-section .banner-slider-nav { bottom: 190px; }
+
+/* Lowercase source text ke sentence-case dekhabe (prothom okkhor boro) */
+html body.dark_bg .sub-title::first-letter,
+html body.dark_bg .theme-btn::first-letter,
+html body.dark_bg .link-btn a::first-letter,
+html body.dark_bg .filter-tabs li::first-letter { text-transform: uppercase; }
+
+html body.dark_bg .filter-tabs li.active,
+html body.dark_bg .filter-tabs li.active:hover { text-decoration: none; }
+
+/* Brand watermark-style badge ("Awarded resort") */
+html body.dark_bg .about-us-section .content-block .award { background: var(--wp-sun); color: var(--wp-ink); }
+html body.dark_bg .about-us-section .content-block { background: #fff; border-radius: var(--wp-radius); box-shadow: var(--wp-shadow-soft); }
+
+/* Mobile hamburger icon sob somoy shada dekhabe */
+html body.dark_bg .mobile-nav-toggler img { filter: brightness(0) invert(1); width: 22px; height: auto; vertical-align: middle; }
+html body.dark_bg .about-us-section .content-block .text,
+html body.dark_bg .light-bg .text p { text-align: left; }

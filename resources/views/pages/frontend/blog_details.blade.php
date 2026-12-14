@@ -4,7 +4,7 @@
     <style>
         .news-block-two h3 {
             font-size: 25px;
-            color: #0e2a4e;
+            color: #0a2a2e;
             font-weight: 800;
             font-family: "Playfair Display";
             padding-top: 5px;
@@ -29,7 +29,7 @@
 
 
     <!-- Sidebar Page Container -->
-    <div class="sidebar-page-container light-bg mx-60 border-shape-top border-shape-bottom" style="background-color: #d3d3d3!important;">
+    <div class="sidebar-page-container light-bg mx-60 border-shape-top border-shape-bottom">
         <div class="auto-container">
             <div class="row">
                 <!-- Blog Content -->

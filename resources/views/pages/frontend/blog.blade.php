@@ -4,7 +4,7 @@
     <style>
         section.blog-section h3 {
             font-size: 25px;
-            color: #0e2a4e;
+            color: #0a2a2e;
             font-weight: 800;
             font-family: "Playfair Display";
             padding-top: 15px;
@@ -14,7 +14,7 @@
         section.blog-section .blog-text {
             font-size: 18px;
             line-height: 25px;
-            color: #0e2a4e;
+            color: #0a2a2e;
             font-weight: 400;
             margin-bottom: 5px;
         }
@@ -32,8 +32,7 @@
 
 
     <!-- Blog section -->
-    <section class="blog-section light-bg mx-60 border-shape-top border-shape-bottom"
-        style="background-color: #d3d3d3!important;">
+    <section class="blog-section light-bg mx-60 border-shape-top border-shape-bottom">
         <div class="auto-container">
             <div class="row">
 

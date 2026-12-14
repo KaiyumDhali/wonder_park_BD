@@ -98,7 +98,7 @@
 
 .room-filter-box .booking-input:focus {
     outline: none;
-    border-color: #DA3C3C;
+    border-color: #D88A0E;
     box-shadow: 0 0 10px rgba(218,60,60,0.4);
 }
 
@@ -109,7 +109,7 @@
 .room-filter-box .booking-btn {
     height: 55px;
     width: 100%;
-    background: linear-gradient(45deg,#DA3C3C,#b92b2b);
+    background: linear-gradient(45deg,#D88A0E,#b87106);
     color: #fff;
     font-weight: 600;
     border-radius: 12px;
@@ -139,8 +139,7 @@
     </section>
 
     <!-- gallery section four -->
-    <section class="room-grid-section pb-3 light-bg mx-60 border-shape-top border-shape-bottom"
-        style="background-color: #d3d3d3!important;">
+    <section class="room-grid-section pb-3 light-bg mx-60 border-shape-top border-shape-bottom">
         <div class="auto-container">
 
             <div class="title-box text-center">

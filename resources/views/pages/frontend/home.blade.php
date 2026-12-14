@@ -6,12 +6,12 @@
            DESIGN TOKENS (ekjay change korle shob jaygay change hobe)
         ===================================================== */
         :root {
-            --brand-red: #DA3C3C;
-            --brand-red-dark: #b92b2b;
+            --brand-red: #D88A0E;
+            --brand-red-dark: #b87106;
             --brand-red-soft: rgba(218, 60, 60, .10);
-            --brand-red-on-dark: #ff6b6b;
-            --brand-navy: #0e2a4e;
-            --brand-maroon: #6d0f0f;
+            --brand-red-on-dark: #f4a62a;
+            --brand-navy: #0a2a2e;
+            --brand-maroon: #0b3a3c;
             --white: #fff;
 
             --radius-field: 12px;
@@ -48,7 +48,7 @@
             bottom: -6px;
             width: 0;
             height: 4px;
-            background: #ff2600;
+            background: #f4a62a;
             animation: underlineMove 2s infinite;
         }
 
@@ -922,8 +922,8 @@
 
 
                         <div class="title-box text-light">
-                            <div class="sub-title" style="color: #0e2a4e;">Testimonials</div>
-                            <h2 class="sec-title" style="color: #6d0f0f;">Clients Review</h2>
+                            <div class="sub-title" style="color: #0a2a2e;">Testimonials</div>
+                            <h2 class="sec-title" style="color: #0b3a3c;">Clients Review</h2>
                         </div>
                         {{-- <div class="link-btn">
                             <a href="testimonials.php" class="theme-btn btn-style-one"><span>all

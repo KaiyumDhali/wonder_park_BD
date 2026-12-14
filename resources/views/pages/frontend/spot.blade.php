@@ -7,7 +7,7 @@
             font-size: 20px;
             letter-spacing: 1px;
             line-height: 53px;
-            color: #0e2a4e;
+            color: #0a2a2e;
             font-weight: 400;
             width: 202px;
             height: 55px;
@@ -23,14 +23,14 @@
         .spot-title h3 {
             font-size: 32px;
             line-height: 40px;
-            color: #0e2a4e;
+            color: #0a2a2e;
             font-weight: 700;
             font-family: "Playfair Display";
             margin-bottom: 0px!important;
         }
 
         .spot-title h3 a {
-            color: #0e2a4e !important;
+            color: #0a2a2e !important;
             transition: .5s;
         }
 
@@ -57,7 +57,7 @@
             .spot-title h3 {
                 font-size: 28px;
                 line-height: 40px;
-                color: #0e2a4e;
+                color: #0a2a2e;
                 font-weight: 700;
                 font-family: "Playfair Display";
                 margin-bottom: 20px;
@@ -77,7 +77,7 @@
     </section>
 
     <section class="spots-section light-bg mx-60 py-5 border-shape-top border-shape-bottom"
-        style="padding-bottom: 110px!important; background-color: #d3d3d3!important;">
+        style="padding-bottom: 110px!important;">
         <div class="auto-container">
 
                         <div class="title-box text-center pb-5">
@@ -92,7 +92,7 @@
                 <form action="{{ route('frontend.spot.check') }}" method="GET">
                     <div class="row g-3 align-items-end justify-content-center">
                         <div class="col-md-4 col-8">
-                            <label class="form-label fw-semibold" style="color:#0e2a4e;">Check Availability On</label>
+                            <label class="form-label fw-semibold" style="color:#0a2a2e;">Check Availability On</label>
                             <input type="date" name="date" class="form-control"
                                    style="height:50px; border-radius:8px;"
                                    value="{{ $selectedDate }}"
@@ -115,7 +115,7 @@
                 </form>
 
                 @if($selectedDate)
-                    <p class="text-center mt-3 mb-0" style="color:#0e2a4e;">
+                    <p class="text-center mt-3 mb-0" style="color:#0a2a2e;">
                         Showing spots available on <strong>{{ \Carbon\Carbon::parse($selectedDate)->format('d M, Y') }}</strong>
                     </p>
                 @endif
@@ -164,7 +164,7 @@
                     </div>
                 @empty
                     <div class="col-12 text-center py-5">
-                        <p class="fs-5" style="color:#0e2a4e;">
+                        <p class="fs-5" style="color:#0a2a2e;">
                             @if($selectedDate)
                                 No spots are available on this date. Please try another date.
                             @else

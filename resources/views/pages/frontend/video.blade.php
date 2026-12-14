@@ -10,7 +10,7 @@
         </div>
     </section>
 
-    <section class="gallery-section-four light-bg mx-60 border-shape-top border-shape-bottom" style="background-color: #d3d3d3!important;">
+    <section class="gallery-section-four light-bg mx-60 border-shape-top border-shape-bottom">
         <div class="auto-container">
             <div class="sortable-masonry">
                 <div class="items-container row">
