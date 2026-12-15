@@ -777,7 +777,7 @@
 
             <!-- Filter -->
             <div class="filters style-two">
-                <ul class="filter-tabs filter-btns" style="color: white;">
+                <ul class="filter-tabs filter-btns">
                     <li class="filter active" data-role="button" data-filter=".all">All</li>
                     @foreach ($rooms->pluck('room_type')->unique('id') as $room_type)
                         @if ($room_type)
@@ -803,18 +803,18 @@
                                     </div>
                                 </div>
                                 <h3>
-                                    <a style="color: white;" href="{{ route('frontend.room_details', $room->id) }}">
+                                    <a href="{{ route('frontend.room_details', $room->id) }}">
                                         {{ $room->room_type->type_name }} - {{ $room->room_number }}
                                     </a>
                                 </h3>
                                 <div class="icon-list">
                                     <ul>
-                                        <li style="color: white;"><i class="fas fa-users"></i>{{ $room->capacity }}
+                                        <li><i class="fas fa-users"></i>{{ $room->capacity }}
                                             Guests</li>
                                         {{-- <li><i class="flaticon-bath-1"></i>{{ $room->floor }} Floor</li> --}}
                                     </ul>
                                 </div>
-                                <div class="text-two" style="color: white;">
+                                <div class="text-two">
                                     {{ Str::limit($room->description, 120, '...') }}
                                 </div>
                                 <div class="link-btn">

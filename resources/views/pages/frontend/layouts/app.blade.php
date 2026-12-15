@@ -19,11 +19,9 @@
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&amp;display=swap" rel="stylesheet" />
 
-    <!-- Wonder Park premium fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com/" />
-    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" href="{{ asset('assets_2/css/wonderpark-premium.css') }}" as="style" />
+    <!-- Wonder Park fonts are self-hosted inside wonderpark-premium.css -->
+    <link rel="preload" href="{{ asset('assets_2/fonts/wp/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="{{ asset('assets_2/fonts/wp/figtree-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
 
     <link rel="shortcut icon" href="{{ asset('assets_2/images/favicon.png') }}" type="image/x-icon" />
     <link rel="icon" href="{{ asset('assets_2/images/favicon.png') }}" type="image/x-icon" />
@@ -1033,7 +1031,7 @@
     <!-- OTHER SERVICES DROPDOWN: END -->
 
     <!-- Wonder Park premium design layer (must stay last) -->
-    <link href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=1" rel="stylesheet" />
+    <link href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=2" rel="stylesheet" />
 </body>
 
 </html>
