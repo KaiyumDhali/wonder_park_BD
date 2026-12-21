@@ -1,21 +1,6 @@
 @extends('pages.frontend.layouts.app')
 
 @section('content')
-    <style>
-        .news-block-two h3 {
-            font-size: 25px;
-            color: #0a2a2e;
-            font-weight: 800;
-            font-family: "Playfair Display";
-            padding-top: 5px;
-            padding-bottom: 5px;
-        }
-        .sidebar-page-container {
-            padding-top: 115px;
-            position: relative;
-            padding-bottom: 0px;
-        }
-    </style>
 
     <!-- Page Title -->
     {{-- <section class="page-title" style="background-image: url(assets_2_2/images/main-slider/page-title.jpg);"> --}}
@@ -28,40 +13,13 @@
     </section>
 
 
-    <!-- Sidebar Page Container -->
-    <div class="sidebar-page-container light-bg mx-60 border-shape-top border-shape-bottom">
-        <div class="auto-container">
-            <div class="row">
-                <!-- Blog Content -->
-                <div class="col-lg-12 pr-lg-5">
-                    <div class="news-block-two style-two blog-single-post">
-
-
-                        <div class="inner-box">
-                            <div class="image">
-                                <a href="#">
-                                    <img src="{{ $blog->image ? asset(Storage::url($blog->image)) : asset('assets/images/resource/default.jpg') }}" style="border: 8px solid #fff;"
-                                        alt="{{ $blog->title }}">
-                                </a>
-                            </div>
-                            <div class="lower-content" style="padding-left: 20px; padding-right: 20px;">
-                                <div class="post-meta">
-                                    <div class="date">{{ $blog->created_at->format('d M, Y') }}</div>
-                                    <ul>
-                                        <li>By: Admin / {{ $blog->type ?? 'General' }}</li>
-                                    </ul>
-                                </div>
-                                <h3>{{ $blog->title }}</h3>
-                                <div class="blog-text">{!! $blog->description !!}</div>
-                            </div>
-                        </div>
-
-
-                    </div>
-                </div>
-
-
-            </div>
-        </div>
-    </div>
+    <article class="rs-article">
+        <header>
+            <p>{{ $blog->created_at->format('d M, Y') }}, by Admin in {{ $blog->type ?? 'General' }}</p>
+            <h2>{{ $blog->title }}</h2>
+        </header>
+        <img src="{{ $blog->image ? asset(Storage::url($blog->image)) : asset('assets/images/resource/default.jpg') }}" alt="{{ $blog->title }}">
+        <div class="rs-body">{!! $blog->description !!}</div>
+        <a class="rs-btn" href="{{ route('frontend.blogs') }}">Back to all stories</a>
+    </article>
 @endsection

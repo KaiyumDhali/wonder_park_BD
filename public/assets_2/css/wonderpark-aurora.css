@@ -194,3 +194,15 @@ html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn) { 
 html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn) * { color: #fff !important; }
 html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn)::before { display: none; }
 html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn):hover { background: var(--wp-primary-dark) !important; }
+
+/* Blog details: porar moto article */
+html body.dark_bg .page-title { margin-left: 0; margin-right: 0; width: 100%; }
+html body.dark_bg .rs-article { max-width: 860px; margin: 0 auto; padding: 72px 20px 96px; }
+.rs-article header { text-align: center; margin-bottom: 34px; }
+html body.dark_bg .rs-article header p { color: var(--wp-muted); font-size: 15px; margin-bottom: 12px; }
+html body.dark_bg .rs-article h2 { font-family: var(--wp-font-display); color: var(--wp-ink); font-size: clamp(28px, 4vw, 44px); line-height: 1.2; text-wrap: balance; }
+.rs-article > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 28px; margin-bottom: 40px; box-shadow: var(--wp-shadow); }
+html body.dark_bg .rs-body, html body.dark_bg .rs-body :is(p, span, li, div) { color: var(--wp-text) !important; font-family: var(--wp-font-body) !important; font-size: 18px !important; line-height: 1.9 !important; }
+.rs-body p { margin-bottom: 22px; }
+.rs-body img { max-width: 100%; height: auto; border-radius: 18px; }
+.rs-body { overflow-wrap: break-word; margin-bottom: 40px; }
