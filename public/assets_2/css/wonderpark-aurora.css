@@ -1,0 +1,75 @@
+/* Wonder Park v3: "Lake morning" layer. wonderpark-premium.css er pore load hoy.
+   Rong badlate shudhu :root er value change korun. */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap');
+
+:root {
+    --wp-bg: #f5f9f8;  --wp-sand: #e8f1ef;  --wp-sage: #e3f0ee;
+    --wp-ink: #0b2630; --wp-text: #47606a;  --wp-line: #d9e7e5;
+    --wp-primary: #0e5a66; --wp-primary-dark: #0a434d; --wp-primary-soft: #d5ecec;
+    --wp-accent: #ffc857;  --wp-accent-deep: #c4355f;  --wp-accent-soft: #fde8ee;
+    --wp-forest: #082630;  --wp-rose: #e4587d;
+    --wp-font-display: 'Bricolage Grotesque', 'Noto Serif Bengali', system-ui, sans-serif;
+    --wp-shadow: 0 30px 60px -34px rgba(8, 62, 74, .45);
+    --wp-arch: 999px 999px 24px 24px;
+}
+
+html body.dark_bg .sec-title { letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
+html body.dark_bg .about-us-section .text { text-align: left !important; line-height: 1.8; }
+
+/* Navigation: pill highlight */
+html body.dark_bg .main-menu .navigation > li > a { border-radius: 999px; transition: background-color .2s; }
+html body.dark_bg .main-menu .navigation > li > a:hover { background-color: rgba(14, 90, 102, .10); }
+
+/* Buttons */
+html body.dark_bg .theme-btn { border-radius: 999px; transition: transform .2s, box-shadow .2s; }
+html body.dark_bg .theme-btn:hover { transform: translateY(-2px); box-shadow: var(--wp-shadow); }
+
+/* Hero */
+html body.dark_bg .banner-section .swiper-slide:before {
+    background: linear-gradient(0deg, rgba(6, 38, 48, .82), rgba(6, 38, 48, .18) 60%, rgba(6, 38, 48, .42));
+}
+html body.dark_bg h1.banner-title { font-weight: 700; letter-spacing: -.035em; }
+html body.dark_bg .stable-booking-box { border-radius: 36px; border-top: 5px solid var(--wp-rose); }
+
+/* Amenities: soft tiles with an arch icon */
+html body.dark_bg .amenities-section .amenities-block { margin-bottom: 24px; }
+html body.dark_bg .amenities-block .inner-box {
+    height: 100%; margin: 0; padding: 32px 28px; background: #fff;
+    border: 1px solid var(--wp-line); border-radius: 28px;
+    transition: transform .25s, box-shadow .25s;
+}
+html body.dark_bg .amenities-block .inner-box:hover { transform: translateY(-4px); box-shadow: var(--wp-shadow); }
+html body.dark_bg .amenities-block .icon {
+    position: static; display: grid; place-items: center; width: 62px; height: 76px; margin: 0 0 20px;
+    border-radius: var(--wp-arch); background: var(--wp-primary-soft); color: var(--wp-primary); font-size: 24px;
+}
+html body.dark_bg .amenities-block h1 { font-size: 23px; line-height: 1.25; }
+
+/* Signature: arch shaped photos, park gate er moto */
+html body.dark_bg .room-block-two .inner-box {
+    background: #fff; padding: 12px 12px 22px; border-radius: 210px 210px 28px 28px;
+    box-shadow: var(--wp-shadow);
+}
+html body.dark_bg .room-block-two .image { border-radius: 200px 200px 18px 18px; overflow: hidden; }
+html body.dark_bg .room-block-two .image img { width: 100%; aspect-ratio: 4 / 3.6; object-fit: cover; }
+html body.dark_bg .room-block-two h3, html body.dark_bg .room-block-two .icon-list { padding: 0 12px; text-align: center; }
+html body.dark_bg .room-block-two .icon-list ul { justify-content: center; }
+
+/* Gallery */
+html body.dark_bg .gallery-block-four .image { border-radius: 24px; overflow: hidden; }
+html body.dark_bg .gallery-block-four img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .5s var(--wp-ease); }
+html body.dark_bg .gallery-block-four .inner-box:hover img { transform: scale(1.06); }
+html body.dark_bg .gallery-block-four .overlay-box { border-radius: 24px; }
+
+/* Filter tabs */
+html body.dark_bg .filter-tabs .filter.active { background: var(--wp-ink); color: #fff; border-radius: 999px; }
+
+a:focus-visible, button:focus-visible, .filter:focus-visible { outline: 3px solid var(--wp-rose); outline-offset: 3px; }
+
+@media (max-width: 767px) {
+    html body.dark_bg .room-block-two .inner-box { border-radius: 160px 160px 24px 24px; }
+    html body.dark_bg .stable-booking-box { border-radius: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html body.dark_bg * { transition: none !important; }
+}
