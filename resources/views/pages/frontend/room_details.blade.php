@@ -1097,7 +1097,7 @@
                         <div class="help-card">
                             <div class="sc-title">Need Help?</div>
                             <p>Our front desk team is available round the clock for any booking questions.</p>
-                            <a href="tel:+8801XXXXXXXXX" class="help-contact">
+                            <a href="tel:+8801759593166" class="help-contact">
                                 <div class="ico"><i class="fa-solid fa-phone"></i></div>
                                 <div class="txt">
                                     <strong>+88 01759-593166</strong>

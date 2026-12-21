@@ -206,3 +206,10 @@ html body.dark_bg .rs-body, html body.dark_bg .rs-body :is(p, span, li, div) { c
 .rs-body p { margin-bottom: 22px; }
 .rs-body img { max-width: 100%; height: auto; border-radius: 18px; }
 .rs-body { overflow-wrap: break-word; margin-bottom: 40px; }
+
+/* Room details: gaadho background er upor porishkar lekha */
+html body.dark_bg .help-card :is(.sc-title, strong) { color: #fff !important; }
+html body.dark_bg .help-card :is(p, .txt span) { color: #e4ecdf !important; opacity: 1; }
+html body.dark_bg .help-card .help-contact .ico, html body.dark_bg .help-card .help-contact .ico i { color: #fff !important; }
+html body.dark_bg .help-card .help-contact .ico { background: rgba(255, 255, 255, .18); }
+html body.dark_bg .pricing { display: inline-block; padding: 10px 22px !important; border-radius: 999px; background: #edf3e9 !important; color: var(--wp-ink) !important; font-family: var(--wp-font-body); font-size: 20px; font-weight: 700; letter-spacing: 0; line-height: 1.5; }
