@@ -41,7 +41,8 @@ class EmployeePerformanceController extends Controller
 
     private function doneBy(): string
     {
-        return trim(Auth::user()->first_name . ' ' . Auth::user()->last_name);
+        $user = Auth::user();
+        return trim((string) ($user->name ?? '')) ?: (string) ($user->email ?? '');
     }
 
     private function marksRules(): array
