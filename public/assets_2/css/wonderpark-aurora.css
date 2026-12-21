@@ -100,3 +100,35 @@ a:focus-visible, button:focus-visible, .filter:focus-visible { outline: 3px soli
 @media (prefers-reduced-motion: reduce) {
     html body.dark_bg * { transition: none !important; }
 }
+
+/* Resort home layout */
+:root { --wp-bg:#faf7f0; --wp-sand:#f1eadc; --wp-ink:#1f3326; --wp-primary:#35573b; --wp-primary-dark:#24402b;
+    --wp-primary-soft:#e4ecdf; --wp-forest:#182b1f; --wp-accent:#e3b778; --wp-rose:#b5673f; --wp-line:#e7dfcf; }
+html body.dark_bg .rs-intro, html body.dark_bg .rs-gallery { padding: 110px 0; background: var(--wp-bg); }
+.rs-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: center; }
+html body.dark_bg :is(.rs-intro, .rs-ways, .rs-gallery) h2 { font-family: var(--wp-font-display); color: var(--wp-ink); font-size: clamp(30px, 4vw, 52px); line-height: 1.25; margin-bottom: 22px; text-wrap: balance; }
+html body.dark_bg .rs-intro p { font-size: 18px; line-height: 1.9; color: var(--wp-text); margin-bottom: 30px; }
+html body.dark_bg a.rs-btn { display: inline-block; padding: 14px 32px; border-radius: 999px; background: var(--wp-primary); color: #fff; font-weight: 600; }
+.rs-collage { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 240px 240px; gap: 14px; }
+.rs-collage img, .rs-mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 26px; }
+.rs-collage img:first-child { grid-row: span 2; }
+.rs-ways { display: flex; align-items: flex-end; min-height: 640px; padding: 70px 0; background: var(--wp-forest) center / cover no-repeat; position: relative; }
+.rs-ways::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20,36,25,.88), rgba(20,36,25,.15) 75%); }
+.rs-ways .auto-container { position: relative; width: 100%; }
+html body.dark_bg .rs-ways h2 { color: #fff; }
+.rs-ways nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+html body.dark_bg .rs-ways nav a { display: block; padding: 22px; border-radius: 22px; background: rgba(250,247,240,.95); color: var(--wp-text); }
+html body.dark_bg .rs-ways nav a:hover { background: #fff; transform: translateY(-4px); }
+.rs-ways b { display: block; font-size: 20px; color: var(--wp-ink); }
+.rs-gallery { text-align: center; }
+.rs-mosaic { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; grid-auto-flow: dense; gap: 14px; margin-bottom: 34px; }
+.rs-mosaic a:first-child { grid-area: span 2 / span 2; }
+@media (max-width: 991px) {
+    .rs-split { grid-template-columns: 1fr; gap: 36px; }
+    .rs-ways nav, .rs-mosaic { grid-template-columns: repeat(2, 1fr); }
+    html body.dark_bg .rs-intro, html body.dark_bg .rs-gallery { padding: 70px 0; }
+}
+@media (max-width: 575px) {
+    .rs-collage { grid-template-rows: 160px 160px; }
+    .rs-mosaic { grid-auto-rows: 150px; }
+}

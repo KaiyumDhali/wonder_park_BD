@@ -605,161 +605,32 @@
     </div> --}}
 
     <!-- About Us -->
-    <section class="about-us-section light-bg mx-60 border-shape-top">
-        <div class="auto-container">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="content-block">
-                        <div class="title-box">
-                            <div class="sub-title">about us</div>
-                            <h2 class="sec-title">
-                                We Invite guests to <br />
-                                celebrate life
-                            </h2>
-                        </div>
-                        <div class="text" style="text-align: justify;">
-                            Welcome to Wonder Park & Eco Resort — a perfect blend of excitement, nature, and relaxation.
-                            From thrilling rides and adventurous activities to the serene beauty of our eco-friendly resort,
-                            every moment here is crafted to create unforgettable memories for you and your loved ones.
-                            Whether you're seeking fun, leisure, or a peaceful escape, we have something special for
-                            everyone.
-                        </div>
-                        <div class="text" style="text-align: justify;">
-                            Experience exclusive privileges and personalized services every time you visit,
-                            making your stay at Wonder Park & Eco Resort truly magical.
-                        </div>
-
-
-                        {{-- <div class="signature">
-                            <img src="assets_2/images/resource/image-4.png" alt="" />
-                        </div> --}}
-
-
-                        <div class="link-btn">
-                            <a href="{{ route('frontend.about') }}" class="theme-btn btn-style-two btn-lg"><span>discover
-                                    more <i class="fas fa-arrow-right btn-arrow"></i></span></a>
-                        </div>
-                        <div class="award" data-parallax='{"x": 20}'>
-                            <div class="icon">
-                                <img src="assets_2/images/icons/icon-1.png" alt="" />
-                            </div>
-                            <h4>
-                                awarded <br />
-                                Resort
-                            </h4>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="image img_hover_3">
-                        {{-- <img src="assets_2/images/resource/image-1.jpg" alt="" /> --}}
-                        <img src="{{ asset('storage/images/home/Untitled-1.jpg') }}" alt="" />
-                    </div>
-                </div>
+    {{-- Resort intro: admin gallery er chobi --}}
+    @php $photos = $gallery->pluck('image')->filter()->values(); @endphp
+    <section class="rs-intro">
+        <div class="auto-container rs-split">
+            <div>
+                <h2>গাছের ছায়ায় একটু ধীরে কাটুক দিন</h2>
+                <p>নরসিংদীর Wonder Park &amp; Eco Resort এ রাইড, সবুজ আর নিরিবিলি থাকার ব্যবস্থা একসাথে। পরিবার নিয়ে সকালে আসুন, চাইলে রাতটাও থেকে যান।</p>
+                <a class="rs-btn" href="{{ route('frontend.rooms') }}">রুম দেখুন</a>
+            </div>
+            <div class="rs-collage">
+                @foreach ($photos->take(3) as $img)
+                    <img src="{{ asset('storage/' . $img) }}" alt="Wonder Park &amp; Eco Resort" loading="lazy">
+                @endforeach
             </div>
         </div>
     </section>
 
-    <!-- amenities -->
-    <section class="amenities-section light-bg mx-60 border-shape-bottom">
+    <section class="rs-ways" @if ($photos->get(3)) style="background-image: url('{{ asset('storage/' . $photos->get(3)) }}')" @endif>
         <div class="auto-container">
-            <div class="title-box text-center">
-                <div class="sub-title">Amenities</div>
-                <h2 class="sec-title">Everything You Need for Fun & Relaxation</h2>
-            </div>
-
-            <div class="row">
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-ticket-alt"></i></div>
-                        <h1>Amusement Rides</h1>
-                        <div class="text">
-                            Enjoy thrilling rides for all ages and make every moment unforgettable.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-child"></i></div>
-                        <h1>Kids Play Zone</h1>
-                        <div class="text">
-                            A safe and fun area designed for kids to play, explore, and enjoy.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-ship"></i></div>
-                        <h1>Boating</h1>
-                        <div class="text">
-                            Experience peaceful boating on our scenic water spots surrounded by nature.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-hotel"></i></div>
-                        <h1>Resort Stay</h1>
-                        <div class="text">
-                            Relax in our luxurious and eco-friendly resort accommodations.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-swimming-pool"></i></div>
-                        <h1>Water Slides & Pool</h1>
-                        <div class="text">
-                            Splash into fun with exciting water slides and our refreshing pool.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-tree"></i></div>
-                        <h1>Picnic Spot</h1>
-                        <div class="text">
-                            Perfect spots for family picnics and outdoor gatherings amidst nature.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-hiking"></i></div>
-                        <h1>Nature Trails</h1>
-                        <div class="text">
-                            Explore scenic walking paths and connect with the beauty of nature.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-music"></i></div>
-                        <h1>Live Cultural Events</h1>
-                        <div class="text">
-                            Enjoy traditional performances and cultural shows during your visit.
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 amenities-block">
-                    <div class="inner-box">
-                        <div class="icon"><i class="fas fa-fire"></i></div>
-                        <h1>BBQ & Bonfire Nights</h1>
-                        <div class="text">
-                            Spend cozy evenings with delicious BBQ and warm bonfire experiences.
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <h2>আপনার দিনটা যেমন চান</h2>
+            <nav>
+                <a href="{{ route('frontend.rides') }}"><b>রাইড</b><span>ছোট-বড় সবার আনন্দ</span></a>
+                <a href="{{ route('frontend.spots') }}"><b>পিকনিক স্পট</b><span>দল বেঁধে সারাদিন</span></a>
+                <a href="{{ route('frontend.restaurent.view') }}"><b>রেস্টুরেন্ট</b><span>খাওয়া আর আড্ডা</span></a>
+                <a href="{{ route('frontend.rooms') }}"><b>রাত্রিযাপন</b><span>শান্ত পরিবেশে বিশ্রাম</span></a>
+            </nav>
         </div>
     </section>
 
@@ -769,8 +640,8 @@
         <div class="auto-container">
             <div class="top-content">
                 <div class="title-box text-light">
-                    <div class="sub-title">Accomodation</div>
-                    <h2 class="sec-title">Room / Suits</h2>
+                    <div class="sub-title">Rooms</div>
+                    <h2 class="sec-title">প্রকৃতির মাঝে থাকুন</h2>
                 </div>
 
             </div>
@@ -842,42 +713,17 @@
 
 
     <!-- service section -->
-    <section class="service-section light-bg mx-60 border-shape-top">
+    <section class="rs-gallery">
         <div class="auto-container">
-
-            <div class="top-content">
-                <div class="title-box text-light-dark">
-                    <div class="sub-title">Captured Moments</div>
-                    <h2 class="sec-title">Wonder Park Gallery</h2>
-                </div>
+            <h2>এক ঝলক Wonder Park</h2>
+            <div class="rs-mosaic">
+                @foreach ($photos->slice(4)->take(7) as $img)
+                    <a href="{{ asset('storage/' . $img) }}" class="lightbox-image" data-fancybox="gallery">
+                        <img src="{{ asset('storage/' . $img) }}" alt="Wonder Park gallery" loading="lazy">
+                    </a>
+                @endforeach
             </div>
-
-            <!--Sortable Galery-->
-            <div class="sortable-masonry">
-                <div class="items-container row">
-                    @foreach ($gallery as $item)
-                        <div class="gallery-block-four gallery-overlay masonry-item all cat-1 col-lg-4 col-md-6">
-                            <div class="inner-box">
-                                <div class="image">
-                                    <img src="{{ asset('storage/' . $item->image) }}" alt="">
-                                </div>
-                                <div class="overlay-box">
-                                    <div class="overlay-inner">
-                                        <div class="content">
-                                            <a href="{{ asset('storage/' . $item->image) }}" class="lightbox-image link"
-                                                data-fancybox="gallery">
-                                                <span class="icon fas fa-eye"></span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-
-
-                </div>
-            </div>
+            <a class="rs-btn" href="{{ route('frontend.photo') }}">সব ছবি দেখুন</a>
         </div>
     </section>
 
