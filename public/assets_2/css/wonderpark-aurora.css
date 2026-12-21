@@ -10,7 +10,6 @@
     --wp-forest: #082630;  --wp-rose: #e4587d;
     --wp-font-display: 'Bricolage Grotesque', 'Noto Serif Bengali', system-ui, sans-serif;
     --wp-shadow: 0 30px 60px -34px rgba(8, 62, 74, .45);
-    --wp-arch: 999px 999px 24px 24px;
 }
 
 html body.dark_bg .sec-title { letter-spacing: -.025em; line-height: 1.12; text-wrap: balance; }
@@ -31,7 +30,7 @@ html body.dark_bg .banner-section .swiper-slide:before {
 html body.dark_bg h1.banner-title { font-weight: 700; letter-spacing: -.035em; }
 html body.dark_bg .stable-booking-box { border-radius: 36px; border-top: 5px solid var(--wp-rose); }
 
-/* Amenities: soft tiles with an arch icon */
+/* Amenities: soft tiles with a rounded icon */
 html body.dark_bg .amenities-section .amenities-block { margin-bottom: 24px; }
 html body.dark_bg .amenities-block .inner-box {
     height: 100%; margin: 0; padding: 32px 28px; background: #fff;
@@ -40,20 +39,49 @@ html body.dark_bg .amenities-block .inner-box {
 }
 html body.dark_bg .amenities-block .inner-box:hover { transform: translateY(-4px); box-shadow: var(--wp-shadow); }
 html body.dark_bg .amenities-block .icon {
-    position: static; display: grid; place-items: center; width: 62px; height: 76px; margin: 0 0 20px;
-    border-radius: var(--wp-arch); background: var(--wp-primary-soft); color: var(--wp-primary); font-size: 24px;
+    position: static; display: grid; place-items: center; width: 64px; height: 64px; margin: 0 0 20px;
+    border-radius: 20px; background: var(--wp-primary-soft); color: var(--wp-primary); font-size: 24px;
 }
 html body.dark_bg .amenities-block h1 { font-size: 23px; line-height: 1.25; }
 
-/* Signature: arch shaped photos, park gate er moto */
-html body.dark_bg .room-block-two .inner-box {
-    background: #fff; padding: 12px 12px 22px; border-radius: 210px 210px 28px 28px;
-    box-shadow: var(--wp-shadow);
+/* Room cards: clean, soft, soman height */
+html body.dark_bg .room-section .room-block-two { display: flex; margin-bottom: 32px; }
+html body.dark_bg .room-block-two .inner-box,
+html body.dark_bg .room-block-two .inner-box:hover {
+    display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0; padding: 10px 10px 22px;
+    background: #fff; border: 1px solid var(--wp-line); border-radius: 30px;
 }
-html body.dark_bg .room-block-two .image { border-radius: 200px 200px 18px 18px; overflow: hidden; }
-html body.dark_bg .room-block-two .image img { width: 100%; aspect-ratio: 4 / 3.6; object-fit: cover; }
-html body.dark_bg .room-block-two h3, html body.dark_bg .room-block-two .icon-list { padding: 0 12px; text-align: center; }
-html body.dark_bg .room-block-two .icon-list ul { justify-content: center; }
+html body.dark_bg .room-block-two .inner-box { box-shadow: 0 18px 44px -32px rgba(8, 62, 74, .4); }
+html body.dark_bg .room-block-two .inner-box:hover { box-shadow: var(--wp-shadow); }
+html body.dark_bg .room-block-two .image { aspect-ratio: 4 / 3; height: auto; margin: 0 0 20px; border-radius: 22px; overflow: hidden; }
+html body.dark_bg .room-block-two .image .text {
+    left: auto; bottom: auto; top: 12px; right: 12px; padding: 7px 14px !important; border-radius: 999px;
+    background: rgba(255, 255, 255, .94); font-family: var(--wp-font-body); font-size: 14px; font-weight: 700; line-height: 1.4; letter-spacing: 0;
+}
+html body.dark_bg .room-block-two h3 { margin: 0 14px 8px; font-size: 23px; line-height: 1.3; }
+html body.dark_bg .room-block-two .icon-list { margin: 0 14px 12px; }
+html body.dark_bg .room-block-two .icon-list ul li {
+    margin: 0; padding: 3px 12px; border-radius: 999px; background: var(--wp-sand); font-size: 13.5px; line-height: 1.8;
+}
+html body.dark_bg .room-block-two .icon-list ul li i { font-size: 13px; }
+html body.dark_bg .room-block-two .text-two { margin: 0 14px 20px; font-size: 15px; line-height: 1.7; }
+html body.dark_bg .room-block-two .link-btn { margin: auto 14px 0; }
+html body.dark_bg .room-block-two .link-btn .theme-btn {
+    display: block; width: 100%; text-align: center; text-transform: capitalize;
+    background: var(--wp-primary-soft); color: var(--wp-primary-dark); box-shadow: none;
+}
+html body.dark_bg .room-block-two .link-btn .theme-btn span { color: inherit; }
+html body.dark_bg .room-block-two .link-btn .theme-btn:hover { background: var(--wp-primary); color: #fff; }
+
+/* Puro site e softness */
+html { scroll-behavior: smooth; }
+html body.dark_bg { -webkit-font-smoothing: antialiased; }
+html body.dark_bg .about-us-section img { border-radius: 32px; }
+html body.dark_bg .room-section, html body.dark_bg .amenities-section { background: linear-gradient(180deg, var(--wp-bg), var(--wp-sand)); }
+html body.dark_bg .news-section .inner-box, html body.dark_bg .testimonials-section .inner-box,
+html body.dark_bg .card { border-radius: 28px; border-color: var(--wp-line); overflow: hidden; box-shadow: 0 18px 44px -32px rgba(8, 62, 74, .4); }
+html body.dark_bg input:not([type=checkbox]):not([type=radio]), html body.dark_bg select, html body.dark_bg textarea { border-radius: 16px; }
+html body.dark_bg input:focus, html body.dark_bg select:focus, html body.dark_bg textarea:focus { border-color: var(--wp-primary); box-shadow: 0 0 0 4px rgba(14, 90, 102, .12); }
 
 /* Gallery */
 html body.dark_bg .gallery-block-four .image { border-radius: 24px; overflow: hidden; }
@@ -67,7 +95,6 @@ html body.dark_bg .filter-tabs .filter.active { background: var(--wp-ink); color
 a:focus-visible, button:focus-visible, .filter:focus-visible { outline: 3px solid var(--wp-rose); outline-offset: 3px; }
 
 @media (max-width: 767px) {
-    html body.dark_bg .room-block-two .inner-box { border-radius: 160px 160px 24px 24px; }
     html body.dark_bg .stable-booking-box { border-radius: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
