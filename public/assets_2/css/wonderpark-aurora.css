@@ -177,3 +177,11 @@ html body.dark_bg .testimonials-section .content-block .award {
 html body.dark_bg .testimonials-section .content-block .award img { width: 32px; margin: 0; filter: brightness(0) opacity(.75); }
 html body.dark_bg .testimonials-section .content-block .award h4 { margin: 0; color: var(--wp-ink) !important; font-size: 12px; line-height: 1.35; letter-spacing: 0; text-transform: capitalize; text-align: left; }
 html body.dark_bg .testimonials-section .content-block .award::before, html body.dark_bg .testimonials-section .content-block .award::after { display: none; }
+
+/* About page story section: halka background, porishkar lekha */
+html body.dark_bg section.about-section-two.dark_bg { background: var(--wp-bg) !important; padding: 90px 0; }
+html body.dark_bg section.about-section-two .sec-title { color: var(--wp-ink) !important; }
+html body.dark_bg section.about-section-two :is(.text, .text-two) { color: var(--wp-text) !important; font-size: 18px; line-height: 1.85; }
+html body.dark_bg section.about-section-two .text br { display: none; }
+html body.dark_bg section.about-section-two .title-text { margin-bottom: 50px; }
+html body.dark_bg section.about-section-two :is(.image, .image-two) img { width: 100%; border-radius: 28px; box-shadow: var(--wp-shadow); }

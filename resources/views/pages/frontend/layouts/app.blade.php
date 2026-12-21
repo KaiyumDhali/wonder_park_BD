@@ -439,7 +439,7 @@
     </script>
     <style>html.wp-loading { background: #faf7f0; } html.wp-loading body { visibility: hidden; }</style>
     <link rel="preload" href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=2" as="style" />
-    <link rel="preload" href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=7" as="style" />
+    <link rel="preload" href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=8" as="style" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap" />
 </head>
 
@@ -1041,7 +1041,7 @@
 
     <!-- Wonder Park premium design layer (must stay last) -->
     <link href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=2" rel="stylesheet" />
-    <link href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=7" rel="stylesheet" />
+    <link href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=8" rel="stylesheet" />
     <script>document.documentElement.classList.remove('wp-loading');</script>
 </body>
 
