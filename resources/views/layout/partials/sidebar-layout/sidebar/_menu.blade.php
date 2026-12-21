@@ -139,7 +139,7 @@
 
         @role('employee')
             <div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu"
-                data-kt-menu="true" data-kt-menu-expand="false">
+                data-kt-menu="true" data-kt-menu-expand="true">
 
                 <!--begin:Menu item-->
                 <div class="menu-item menu-accordion {{ request()->routeIs('dashboard') ? 'here show' : '' }}">
@@ -223,7 +223,7 @@
         
             <!--begin::Menu-->
             <div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu"
-                data-kt-menu="true" data-kt-menu-expand="false">
+                data-kt-menu="true" data-kt-menu-expand="true">
 
 
                 <!--begin:Menu Dashboards -->
@@ -2510,3 +2510,76 @@
     <!--end::Menu wrapper-->
 </div>
 <!--end::sidebar menu-->
+
+{{-- Sidebar: current page er menu auto open + je menu khola hoy seta mone rakhe --}}
+<script>
+(function () {
+    var wrapper = document.getElementById('kt_app_sidebar_menu_wrapper');
+    if (!wrapper) return;
+    var STORE = 'nrb_sidebar_open_menus';
+
+    function norm(p) { return p.replace(/\/+$/, '') || '/'; }
+
+    function keyOf(item) {
+        var parts = [], el = item;
+        while (el && el !== wrapper) {
+            if (el.classList && el.classList.contains('menu-accordion')) {
+                var t = el.querySelector(':scope > .menu-link .menu-title');
+                parts.unshift(t ? t.textContent.trim() : '');
+            }
+            el = el.parentElement;
+        }
+        return parts.join('>');
+    }
+
+    function openItem(item) { item.classList.add('here', 'show'); }
+
+    function openAncestors(el) {
+        var p = el.parentElement;
+        while (p && p !== wrapper) {
+            if (p.classList.contains('menu-accordion')) openItem(p);
+            p = p.parentElement;
+        }
+    }
+
+    // 1) Ekhon je page e achi tar link ke active kore, tar parent menu gulo khule rakhi
+    var links = Array.prototype.slice.call(wrapper.querySelectorAll('a.menu-link[href]'));
+    var current = norm(location.pathname);
+    var activeLinks = links.filter(function (l) { return l.classList.contains('active'); });
+
+    if (!activeLinks.length) {
+        var best = null, bestLen = -1;
+        links.forEach(function (l) {
+            var u;
+            try { u = new URL(l.href, location.origin); } catch (e) { return; }
+            if (u.origin !== location.origin) return;
+            var p = norm(u.pathname);
+            if (p === '/') return;
+            if (current === p || current.indexOf(p + '/') === 0) {
+                if (p.length > bestLen) { best = l; bestLen = p.length; }
+            }
+        });
+        if (best) { best.classList.add('active'); activeLinks = [best]; }
+    }
+    activeLinks.forEach(openAncestors);
+
+    // 2) Age je menu gulo khulechilo segulo abar kholi
+    try {
+        var saved = JSON.parse(localStorage.getItem(STORE) || '[]');
+        wrapper.querySelectorAll('.menu-item.menu-accordion').forEach(function (item) {
+            if (saved.indexOf(keyOf(item)) > -1) openItem(item);
+        });
+    } catch (e) {}
+
+    // 3) Khola/bondho korle save kore rakhi
+    function save() {
+        var keys = [];
+        wrapper.querySelectorAll('.menu-item.menu-accordion.show').forEach(function (i) { keys.push(keyOf(i)); });
+        try { localStorage.setItem(STORE, JSON.stringify(keys)); } catch (e) {}
+    }
+    wrapper.addEventListener('click', function (e) {
+        if (e.target.closest('.menu-accordion > .menu-link')) setTimeout(save, 400);
+    });
+    save();
+})();
+</script>
