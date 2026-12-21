@@ -88,6 +88,15 @@
                                 <div class="card card-flush pt-3">
 
                                     <div class="card-body pt-0 pb-5">
+                                        <label class="required form-label">Employee Branch</label>
+                                        <select class="form-select form-select-sm" data-control="select2" id="changeBranch" name="branch_id" required>
+                                            <option value="">--Select Branch--</option>
+                                            @foreach ($allEmpBranch as $key => $value)
+                                                <option value="{{ $key }}" {{ $employee->branch_id == $key ? 'selected' : '' }}>{{ $value }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="card-body pt-0 pb-5">
                                         <label class="required form-label">Employee Type</label>
                                         <select class="form-select form-select-sm" data-control="select2" name="type_id" required>
                                             @foreach ($allEmpType as $key => $value)
