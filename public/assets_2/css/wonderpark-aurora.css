@@ -132,3 +132,22 @@ html body.dark_bg .rs-ways nav a:hover { background: #fff; transform: translateY
     .rs-collage { grid-template-rows: 160px 160px; }
     .rs-mosaic { grid-auto-rows: 150px; }
 }
+
+/* News cards: soft sage, no overlap */
+html body.dark_bg .news-block .inner-box { display: flex; flex-direction: column; height: calc(100% - 30px); padding: 10px; background: #fff; border: 1px solid var(--wp-line); }
+html body.dark_bg .news-block .image { margin: 0; border-radius: 20px; overflow: hidden; }
+html body.dark_bg .news-block .image img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+html body.dark_bg .news-block .lower-content { position: static; margin: 0; padding: 18px 14px 14px; background: none; box-shadow: none; flex: 1; }
+html body.dark_bg .news-block .date { position: static; display: inline-flex; gap: 5px; width: auto; height: auto; margin: 0 0 12px; padding: 4px 14px; border-radius: 999px; background: #edf3e9; color: #46644b; font-size: 13px; line-height: 1.7; }
+html body.dark_bg .news-block .date * { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+html body.dark_bg .news-block .theme-btn { background: #edf3e9; color: #35573b; box-shadow: none; }
+html body.dark_bg .news-block .theme-btn * { color: inherit; }
+html body.dark_bg .news-block .theme-btn:hover { background: #dce8d6; }
+
+/* Inner pages: same look as home */
+html body.dark_bg .page-title { min-height: 420px; display: flex; align-items: flex-end; padding: 160px 0 64px; background-size: cover; background-position: center; border-radius: 0 0 40px 40px; overflow: hidden; }
+html body.dark_bg .page-title h1 { font-family: var(--wp-font-display); font-size: clamp(36px, 5vw, 64px); color: #fff; }
+html body.dark_bg :is(.gallery-section-four, .blog-section, .room-grid-section, .spots-section, .contact-form-section, .team-section, .funfact-section, .welcome-section-six, .packages-section, .packages-intro) { margin-left: 0; margin-right: 0; background: var(--wp-bg); }
+html body.dark_bg :is(.card, .team-block-one .inner-box, .why-choose-us-block .inner-box, .rd-dish-card, .rd-venue-card, .rd-offer-card, .booking-card, .booking-summary-card, .facilities-card, .policy-card, .help-card, .shad-card, .family-block) { border: 1px solid var(--wp-line); border-radius: 26px !important; overflow: hidden; box-shadow: 0 18px 44px -32px rgba(31, 51, 38, .4) !important; }
+html body.dark_bg .card-img-top { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+html body.dark_bg .news-block-two .image img, html body.dark_bg .map-section-two iframe { border-radius: 26px; }

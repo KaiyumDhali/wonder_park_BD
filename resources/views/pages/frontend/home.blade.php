@@ -605,14 +605,14 @@
     </div> --}}
 
     <!-- About Us -->
-    {{-- Resort intro: admin gallery er chobi --}}
+    {{-- Resort intro: photos from admin gallery --}}
     @php $photos = $gallery->pluck('image')->filter()->values(); @endphp
     <section class="rs-intro">
         <div class="auto-container rs-split">
             <div>
-                <h2>গাছের ছায়ায় একটু ধীরে কাটুক দিন</h2>
-                <p>নরসিংদীর Wonder Park &amp; Eco Resort এ রাইড, সবুজ আর নিরিবিলি থাকার ব্যবস্থা একসাথে। পরিবার নিয়ে সকালে আসুন, চাইলে রাতটাও থেকে যান।</p>
-                <a class="rs-btn" href="{{ route('frontend.rooms') }}">রুম দেখুন</a>
+                <h2>Slow down under the trees</h2>
+                <p>Wonder Park &amp; Eco Resort in Narsingdi brings together rides, greenery and quiet rooms. Come with your family in the morning, and stay the night if you like.</p>
+                <a class="rs-btn" href="{{ route('frontend.rooms') }}">View rooms</a>
             </div>
             <div class="rs-collage">
                 @foreach ($photos->take(3) as $img)
@@ -624,12 +624,12 @@
 
     <section class="rs-ways" @if ($photos->get(3)) style="background-image: url('{{ asset('storage/' . $photos->get(3)) }}')" @endif>
         <div class="auto-container">
-            <h2>আপনার দিনটা যেমন চান</h2>
+            <h2>Spend the day your way</h2>
             <nav>
-                <a href="{{ route('frontend.rides') }}"><b>রাইড</b><span>ছোট-বড় সবার আনন্দ</span></a>
-                <a href="{{ route('frontend.spots') }}"><b>পিকনিক স্পট</b><span>দল বেঁধে সারাদিন</span></a>
-                <a href="{{ route('frontend.restaurent.view') }}"><b>রেস্টুরেন্ট</b><span>খাওয়া আর আড্ডা</span></a>
-                <a href="{{ route('frontend.rooms') }}"><b>রাত্রিযাপন</b><span>শান্ত পরিবেশে বিশ্রাম</span></a>
+                <a href="{{ route('frontend.rides') }}"><b>Rides</b><span>Fun for all ages</span></a>
+                <a href="{{ route('frontend.spots') }}"><b>Picnic spots</b><span>A full day with your group</span></a>
+                <a href="{{ route('frontend.restaurent.view') }}"><b>Restaurant</b><span>Good food and good talk</span></a>
+                <a href="{{ route('frontend.rooms') }}"><b>Overnight stay</b><span>Rest in quiet surroundings</span></a>
             </nav>
         </div>
     </section>
@@ -641,7 +641,7 @@
             <div class="top-content">
                 <div class="title-box text-light">
                     <div class="sub-title">Rooms</div>
-                    <h2 class="sec-title">প্রকৃতির মাঝে থাকুন</h2>
+                    <h2 class="sec-title">Stay close to nature</h2>
                 </div>
 
             </div>
@@ -715,7 +715,7 @@
     <!-- service section -->
     <section class="rs-gallery">
         <div class="auto-container">
-            <h2>এক ঝলক Wonder Park</h2>
+            <h2>A glimpse of Wonder Park</h2>
             <div class="rs-mosaic">
                 @foreach ($photos->slice(4)->take(7) as $img)
                     <a href="{{ asset('storage/' . $img) }}" class="lightbox-image" data-fancybox="gallery">
@@ -723,7 +723,7 @@
                     </a>
                 @endforeach
             </div>
-            <a class="rs-btn" href="{{ route('frontend.photo') }}">সব ছবি দেখুন</a>
+            <a class="rs-btn" href="{{ route('frontend.photo') }}">View all photos</a>
         </div>
     </section>
 

@@ -1032,7 +1032,7 @@
 
     <!-- Wonder Park premium design layer (must stay last) -->
     <link href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=2" rel="stylesheet" />
-    <link href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=3" rel="stylesheet" />
+    <link href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=4" rel="stylesheet" />
 </body>
 
 </html>
