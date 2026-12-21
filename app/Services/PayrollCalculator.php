@@ -76,7 +76,7 @@ class PayrollCalculator
         // Night duty thakle punch-er tarikh na, duty-r tarikh onujayi present
         $nightRows = [];
         $shiftService = new ShiftAttendance();
-        if ($shiftService->hasNightDuty($employeeId, $monthStart, $monthEnd)) {
+        if ($shiftService->applies($employeeId, $monthStart, $monthEnd)) {
             $presentDates = [];
             foreach ($shiftService->days($employeeId, $monthStart, $monthEnd) as $date => $day) {
                 if (!$day['in'] || (isset($absDates[$date]) && !isset($ooDates[$date]))) {

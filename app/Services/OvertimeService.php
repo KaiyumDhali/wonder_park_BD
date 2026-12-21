@@ -6,6 +6,7 @@ use App\Models\MonthlySalary;
 use App\Models\Overtime;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class OvertimeService
 {
@@ -71,7 +72,11 @@ class OvertimeService
 
         $start = Carbon::parse($month . '-01')->startOfDay();
         $end = $start->copy()->endOfMonth();
-        $officeEnd = DB::table('work_times')->orderByDesc('id')->value('end_time') ?: '17:00:00';
+        $officeEnd = DB::table('work_times')
+            ->when(Schema::hasColumn('work_times', 'is_night'), fn ($q) => $q->where('is_night', 0))
+            ->orderByDesc('id')->value('end_time') ?: '17:00:00';
+        $shiftService = new ShiftAttendance();
+        $shiftIds = $shiftService->ids($start, $end);
 
         $weekend = DB::table('weekend_days')->pluck('weekend_day')
             ->map(fn ($d) => strtolower(trim($d)))->all();
@@ -112,6 +117,25 @@ class OvertimeService
                 )
                 ->get();
 
+            // shift employee: duty date onujayi punch
+            $duty = [];
+            if (in_array((int) $e->id, $shiftIds)) {
+                $duty = $shiftService->cached((int) $e->id, $start->copy(), $end->copy()->startOfDay());
+                $byDate = $days->keyBy(fn ($d) => Carbon::parse($d->date_only_record)->toDateString());
+                $days = collect($duty)->map(function ($day, $date) use ($byDate) {
+                    if (!$day['shift']) {
+                        return $byDate->get($date);
+                    }
+
+                    return $day['in'] ? (object) [
+                        'date_only_record' => $date,
+                        'first_punch' => $day['in'],
+                        'last_punch' => $day['out'] ?? $day['in'],
+                        'punches' => $day['out'] ? 2 : 1,
+                    ] : null;
+                })->filter()->values();
+            }
+
             $keep = [];
 
             foreach ($days as $d) {
@@ -136,7 +160,7 @@ class OvertimeService
                     $cap = (float) $s->holiday_max_hours * 60;
                 } else {
                     // minutes worked after office end time (negative if left early)
-                    $minutes = Carbon::parse($date . ' ' . $officeEnd)->diffInMinutes($last, false);
+                    $minutes = ($duty[$date]['end'] ?? Carbon::parse($date . ' ' . $officeEnd))->diffInMinutes($last, false);
                     $cap = (float) $s->max_hours_per_day * 60;
                 }
 

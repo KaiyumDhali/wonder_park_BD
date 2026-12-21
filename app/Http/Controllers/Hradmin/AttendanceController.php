@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\hradmin;
 
+use App\Services\ShiftAttendance;
 use App\Http\Controllers\Controller;
 use App\Models\EmpBranch;
 use App\Models\Attendance;
@@ -77,6 +78,7 @@ class AttendanceController extends Controller {
             ->select('TotalDay','Present','late_in','monthly_leave', 'holiday', 'weekend')
             ->first();
 
+        $this->shiftChart($result, (int) $employeeId, $startDate, $endDate);
         $workingDay = $result->TotalDay - ($result->holiday + $result->weekend);
         $Present = intval($result->Present);
         $Leave = intval($result->monthly_leave);
@@ -160,6 +162,7 @@ class AttendanceController extends Controller {
             ->orderby('_date', 'desc')
             ->get();
 
+        (new ShiftAttendance())->overlay($result, fn () => (int) $employeeId, Carbon::parse($startDate), Carbon::parse($endDate), 'H:i:s');
         return response()->json($result);
     }
 
@@ -232,6 +235,7 @@ class AttendanceController extends Controller {
             ->first();
 
     
+        $this->shiftTodayChart($result, $currentDate);
         $TotalEmployees = intval($result->TotalEmployees);
         $Present = intval($result->Present);
         $Leave = intval($result->monthly_leave);
@@ -324,6 +328,7 @@ class AttendanceController extends Controller {
                 ->orderBy('sn')
                 ->get();
 
+        $this->shiftByCode($dailyAttendances, $currentDate, $currentDate, 'H:i:s');
         return response()->json($dailyAttendances);
     }
 
@@ -384,6 +389,8 @@ class AttendanceController extends Controller {
                             ->orderBy('_date')
                             ->orderBy('sn')
                             ->get();
+        $this->shiftByCode($dailyAttendances, $startDate, $endDate, 'H:i');
+
         if ($pdf == "list") {
             return response()->json($dailyAttendances);
         }
@@ -590,6 +597,13 @@ class AttendanceController extends Controller {
                             ->groupBy('_date')
                             ->groupBy('id')
                             ->get();
+        // shift employee: duty date e punch ba remarks thakle tobei present
+        $service = new ShiftAttendance();
+        [$from, $to] = [Carbon::parse($startDate), Carbon::parse($endDate)];
+        $shiftIds = $service->ids($from, $to);
+        $service->overlay($absentSearch, fn ($r) => in_array((int) $r->id, $shiftIds) ? (int) $r->id : null, $from, $to, 'h:i:s A');
+        $absentSearch = $absentSearch->filter(fn ($r) => $r->InTime !== 'Absent' || $r->remarks)->values();
+
         if ($pdf == "list") {
             return response()->json($absentSearch);
         }
@@ -623,6 +637,10 @@ class AttendanceController extends Controller {
         // $endDate = '2023-09-30';
         // $lateTime = '10:37:00';
         // $employeeID = 0;
+        $service = new ShiftAttendance();
+        [$from, $to] = [Carbon::parse($startDate), Carbon::parse($endDate)];
+        $shiftIds = $service->ids($from, $to);
+        $inShift = implode(',', $shiftIds ?: [0]);
         $query = "
         SELECT * FROM(
             select
@@ -670,7 +688,7 @@ class AttendanceController extends Controller {
                     AND (SELECT COUNT( ed.employee_id) FROM   employee_delayin_earlyouts ed WHERE ed.employee_id = e.id AND ed.date = v._date AND ed.status = 'out_of_office')<=0
                     AND (SELECT COUNT( le.employee_id) FROM employee_leave_entries le WHERE le.employee_id = e.id AND v._date BETWEEN le.leave_start_date AND le.leave_end_date AND le.final_status = 1)<=0
                 )M
-            WHERE M.date_time_record is null 
+            WHERE (M.date_time_record is null OR M.id IN ($inShift)) 
             AND (M.id=$employeeId or $employeeId=0) 
             AND (M.type_id=$typeId or $typeId=0)
             AND (M.department_id=$departmentId or $departmentId=0)
@@ -680,12 +698,23 @@ class AttendanceController extends Controller {
         ";
 
         $absentSearch = DB::table(DB::raw("($query) AS subquery"))
-                            ->select('order', 'employee_code', 'employee_name', 'designation_name','department_name', 'section_name', 'line_name', '_date','remarks')
+                            ->select('id', 'order', 'employee_code', 'employee_name', 'designation_name','department_name', 'section_name', 'line_name', '_date','remarks')
                             ->orderBy('_date')
                             ->orderBy('employee_code')
                             ->groupBy('_date')
                             ->groupBy('id')
                             ->get();
+        $absentSearch = $absentSearch->filter(function ($r) use ($service, $shiftIds, $from, $to) {
+            if (!in_array((int) $r->id, $shiftIds)) {
+                return true;
+            }
+            $date = substr($r->_date, 0, 10);
+            $day = $service->cached((int) $r->id, $from, $to)[$date] ?? null;
+
+            return !$day || !$day['in'] || DB::table('employee_delayin_earlyouts')
+                ->where('employee_id', $r->id)->where('date', $date)->where('status', 'absences')->exists();
+        })->values();
+
         if ($pdf == "list") {
             return response()->json($absentSearch);
         }
@@ -741,6 +770,8 @@ class AttendanceController extends Controller {
                             ->orderBy('section_name')
                             ->groupBy('section_name')
                             ->get();
+        $this->shiftSummary($dailyAttendanceSummarySearch, $sectionId, $startDate);
+
         if ($pdf == "list") {
             return response()->json($dailyAttendanceSummarySearch);
         }
@@ -840,4 +871,80 @@ class AttendanceController extends Controller {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    private function shiftByCode($rows, $startDate, $endDate, $format)
+    {
+        $service = new ShiftAttendance();
+        [$from, $to] = [Carbon::parse($startDate), Carbon::parse($endDate)];
+        $ids = DB::table('employees')->whereIn('id', $service->ids($from, $to))->pluck('id', 'employee_code');
+        $service->overlay($rows, fn ($r) => isset($ids[$r->ID]) ? (int) $ids[$r->ID] : null, $from, $to, $format);
+    }
+
+    private function shiftChart($result, int $employeeId, $startDate, $endDate)
+    {
+        $service = new ShiftAttendance();
+        [$from, $to] = [Carbon::parse($startDate), Carbon::parse($endDate)];
+        if (!$service->applies($employeeId, $from, $to)) {
+            return;
+        }
+        $outside = DB::table('employee_delayin_earlyouts')->where('employee_id', $employeeId)
+            ->whereBetween('date', [$startDate, $endDate])->where('status', 'out_of_office')
+            ->pluck('date')->map(fn ($d) => substr($d, 0, 10))->all();
+        $result->Present = $result->late_in = 0;
+        foreach ($service->cached($employeeId, $from, $to) as $date => $day) {
+            $result->Present += ($day['in'] || in_array($date, $outside)) ? 1 : 0;
+            $result->late_in += ($day['late'] && !in_array($date, $outside)) ? 1 : 0;
+        }
+    }
+
+    private function shiftTodayChart($result, $date)
+    {
+        $service = new ShiftAttendance();
+        $day = Carbon::parse($date);
+        $lateTime = DB::table('late_times')->orderByDesc('id')->value('late_time');
+        foreach ($service->ids($day, $day) as $id) {
+            $today = $service->cached($id, $day, $day)[$date] ?? null;
+            if (!$today || !$today['shift'] || !DB::table('employees')->where('id', $id)->exists()) {
+                continue;
+            }
+            $first = DB::table('attendances')->where('employee_id', $id)->where('date_only_record', $date)
+                ->orderBy('id')->value('date_time_record');
+            $result->Present += ($today['in'] ? 1 : 0) - ($first ? 1 : 0);
+            $wasLate = $first && $lateTime && Carbon::parse($first)->format('H:i:s') > $lateTime;
+            $result->late_in += ($today['late'] ? 1 : 0) - ($wasLate ? 1 : 0);
+        }
+    }
+
+    private function shiftSummary($rows, $sectionId, $date)
+    {
+        $service = new ShiftAttendance();
+        $day = Carbon::parse($date);
+        $date = $day->toDateString();
+        $employees = DB::table('employees as e')
+            ->leftJoin('emp_postings as ep', fn ($j) => $j->on('ep.employee_id', '=', 'e.id')->on('ep.joining_date', '=', 'e.posting_date'))
+            ->leftJoin('emp_sections as es', 'es.id', '=', 'ep.section_id')
+            ->whereIn('e.id', $service->ids($day, $day))
+            ->when($sectionId != '0', fn ($q) => $q->where('ep.section_id', $sectionId))
+            ->get(['e.id', 'e.gender', 'es.section_name']);
+
+        foreach ($employees as $e) {
+            $today = $service->cached($e->id, $day, $day)[$date] ?? null;
+            $row = $rows->firstWhere('section_name', $e->section_name);
+            $gender = strtolower((string) $e->gender);
+            if (!$row || !$today || !$today['shift'] || !in_array($gender, ['male', 'female'])) {
+                continue;
+            }
+            $punched = DB::table('attendances')->where('employee_id', $e->id)->where('date_only_record', $date)->exists();
+            $change = ($today['in'] ? 1 : 0) - ($punched ? 1 : 0);
+            $row->{$gender . '_present'} += $change;
+            $row->{$gender . '_absent'} -= $change;
+        }
+        foreach ($rows as $row) {
+            $row->TotalP = $row->male_present + $row->female_present;
+            $row->TotalA = $row->male_absent + $row->female_absent;
+            $row->PP = $row->total ? $row->TotalP * 100 / $row->total : 0;
+            $row->AP = $row->total ? $row->TotalA * 100 / $row->total : 0;
+        }
+    }
+
 }

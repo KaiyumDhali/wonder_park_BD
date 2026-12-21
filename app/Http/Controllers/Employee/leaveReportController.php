@@ -219,7 +219,7 @@ return view('pages.employee.leave_report.late_of_leave', compact('allEmpBranch',
             return $pdf->stream(Carbon::now().'-recentstat.pdf');
         }
     }
-    // Night duty ache emon employee der late count shift onujayi
+    // Shift deya employee der late count shift onujayi
     private function applyNightLate(array $employees, $startDate, $endDate, $countEarly)
     {
         $service = new \App\Services\ShiftAttendance();
@@ -229,7 +229,7 @@ return view('pages.employee.leave_report.late_of_leave', compact('allEmpBranch',
         $holidays = DB::table('holidays')->where('date', '<=', $endDate)->where('end_date', '>=', $startDate)->get();
 
         foreach ($employees as $e) {
-            if (!$service->hasNightDuty((int) $e->eid, $from, $to)) {
+            if (!$service->applies((int) $e->eid, $from, $to)) {
                 continue;
             }
             $approved = DB::table('employee_delayin_earlyouts')->where('employee_id', $e->eid)
