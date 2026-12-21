@@ -2511,103 +2511,15 @@
 </div>
 <!--end::sidebar menu-->
 
-{{-- Sidebar: menu group + search + current page er menu auto open + khola menu mone rakha.
-     Kono menu delete/bad hoy na: je item kono group e match kore na seta "Other" group e jay. --}}
-<style>
-.nrb-grp{display:flex;align-items:center;gap:8px;padding:.55rem 1rem;margin-top:.5rem;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7);cursor:pointer;user-select:none}
-.nrb-grp:hover{color:#fff}
-.nrb-grp em{margin-left:auto;font-style:normal;background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:0 8px}
-.nrb-grp .nrb-grp-ic{font-size:11px;color:inherit !important}
-.nrb-hide{display:none !important}
-.nrb-search input{width:100%;background:rgba(255,255,255,.15);border:0;border-radius:.5rem;padding:.55rem .85rem;color:#fff;outline:0}
-.nrb-search input::placeholder{color:rgba(255,255,255,.7)}
-</style>
+{{-- Sidebar: current page er menu auto open + je menu khola hoy seta mone rakhe --}}
 <script>
 (function () {
     var wrapper = document.getElementById('kt_app_sidebar_menu_wrapper');
     if (!wrapper) return;
+    var STORE = 'nrb_sidebar_open_menus';
 
-    var STORE_MENUS = 'nrb_sidebar_open_menus';
-    var STORE_GROUPS = 'nrb_sidebar_open_groups';
-    var MIN_ITEMS_TO_GROUP = 8;
+    function norm(p) { return p.replace(/\/+$/, '') || '/'; }
 
-    var PINNED = ['dashboards', 'dashboard'];
-    var GROUPS = [
-        ['Front office', ['customer', 'room setting', 'room booking', 'spot setting', 'spot booking']],
-        ['Stock and finance', ['supplier', 'inventory', 'accounts']],
-        ['HR and payroll', ['hr management']],
-        ['Admin', ['general setting', 'content setup', 'user management']],
-        ['Work', ['work order', 'proposal', 'task', 'survey', 'coupon']]
-    ];
-    var OTHER_LABEL = 'Other';
-
-    function norm(s) { return (s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
-    function normPath(p) { return p.replace(/\/+$/, '') || '/'; }
-    function titleOf(el) {
-        var t = el.querySelector(':scope > .menu-link .menu-title');
-        return t ? norm(t.textContent) : '';
-    }
-    function readJSON(key, fallback) {
-        try { var v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; } catch (e) { return fallback; }
-    }
-    function writeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
-
-    // ---------- 1) Group top-level menu items (kono item delete/bad hoy na, shudhu sajano hoy) ----------
-    var groupState = readJSON(STORE_GROUPS, {});
-    var groupMap = {};      // label -> {header, items}
-    var groupOrder = [];
-    var container = null;
-    var allTop = [];
-
-    var containers = wrapper.querySelectorAll('.menu[data-kt-menu]');
-    for (var ci = 0; ci < containers.length; ci++) {
-        var c = containers[ci];
-        var kids = Array.prototype.filter.call(c.children, function (e) { return e.classList.contains('menu-item'); });
-        if (kids.length < MIN_ITEMS_TO_GROUP) continue;
-        container = c;
-        allTop = kids;
-
-        var pinned = [], buckets = GROUPS.map(function () { return []; }), other = [];
-        kids.forEach(function (el) {
-            var name = titleOf(el);
-            if (PINNED.indexOf(name) > -1) { pinned.push(el); return; }
-            for (var g = 0; g < GROUPS.length; g++) {
-                if (GROUPS[g][1].indexOf(name) > -1) { buckets[g].push(el); return; }
-            }
-            other.push(el);
-        });
-
-        var plan = [];
-        GROUPS.forEach(function (g, i) { if (buckets[i].length) plan.push([g[0], buckets[i]]); });
-        if (other.length) plan.push([OTHER_LABEL, other]);
-
-        pinned.forEach(function (el) { c.appendChild(el); });
-        plan.forEach(function (p) {
-            var header = document.createElement('div');
-            header.className = 'nrb-grp';
-            header.setAttribute('role', 'button');
-            header.setAttribute('tabindex', '0');
-            var ic = document.createElement('i'); ic.className = 'bi bi-chevron-down nrb-grp-ic';
-            var lb = document.createElement('span'); lb.textContent = p[0];
-            var cn = document.createElement('em'); cn.textContent = p[1].length;
-            header.appendChild(ic); header.appendChild(lb); header.appendChild(cn);
-            c.appendChild(header);
-            p[1].forEach(function (el) { c.appendChild(el); });
-            groupMap[p[0]] = { header: header, items: p[1], open: false };
-            groupOrder.push(p[0]);
-        });
-        break;
-    }
-
-    // ---------- 2) Ekhon je page e achi tar link active + parent menu open ----------
-    function openItem(item) { item.classList.add('here', 'show'); }
-    function openAncestors(el) {
-        var p = el.parentElement;
-        while (p && p !== wrapper) {
-            if (p.classList.contains('menu-accordion')) openItem(p);
-            p = p.parentElement;
-        }
-    }
     function keyOf(item) {
         var parts = [], el = item;
         while (el && el !== wrapper) {
@@ -2620,16 +2532,28 @@
         return parts.join('>');
     }
 
+    function openItem(item) { item.classList.add('here', 'show'); }
+
+    function openAncestors(el) {
+        var p = el.parentElement;
+        while (p && p !== wrapper) {
+            if (p.classList.contains('menu-accordion')) openItem(p);
+            p = p.parentElement;
+        }
+    }
+
+    // 1) Ekhon je page e achi tar link ke active kore, tar parent menu gulo khule rakhi
     var links = Array.prototype.slice.call(wrapper.querySelectorAll('a.menu-link[href]'));
-    var current = normPath(location.pathname);
+    var current = norm(location.pathname);
     var activeLinks = links.filter(function (l) { return l.classList.contains('active'); });
+
     if (!activeLinks.length) {
         var best = null, bestLen = -1;
         links.forEach(function (l) {
             var u;
             try { u = new URL(l.href, location.origin); } catch (e) { return; }
             if (u.origin !== location.origin) return;
-            var p = normPath(u.pathname);
+            var p = norm(u.pathname);
             if (p === '/') return;
             if (current === p || current.indexOf(p + '/') === 0) {
                 if (p.length > bestLen) { best = l; bestLen = p.length; }
@@ -2639,114 +2563,23 @@
     }
     activeLinks.forEach(openAncestors);
 
-    // ---------- 3) Je menu gulo age khola chilo segulo abar kholi ----------
-    var savedMenus = readJSON(STORE_MENUS, []);
-    wrapper.querySelectorAll('.menu-item.menu-accordion').forEach(function (item) {
-        if (savedMenus.indexOf(keyOf(item)) > -1) openItem(item);
-    });
-
-    // ---------- 4) Group open/close state ----------
-    var query = '';
-    var tempOpened = [];
-
-    function groupOf(el) {
-        for (var i = 0; i < groupOrder.length; i++) {
-            if (groupMap[groupOrder[i]].items.indexOf(el) > -1) return groupOrder[i];
-        }
-        return null;
-    }
-
-    function applyVisibility() {
-        groupOrder.forEach(function (label) {
-            var g = groupMap[label], anyMatch = false;
-            g.items.forEach(function (el) {
-                var match = !query || el.textContent.toLowerCase().indexOf(query) > -1;
-                if (match) anyMatch = true;
-                var visible = query ? match : g.open;
-                el.classList.toggle('nrb-hide', !visible);
-            });
-            g.header.classList.toggle('nrb-hide', !!query && !anyMatch);
-            g.header.classList.toggle('collapsed', !g.open);
-            g.header.setAttribute('aria-expanded', g.open ? 'true' : 'false');
-            var ic = g.header.querySelector('.nrb-grp-ic');
-            ic.className = 'bi nrb-grp-ic ' + (g.open ? 'bi-chevron-down' : 'bi-chevron-right');
+    // 2) Age je menu gulo khulechilo segulo abar kholi
+    try {
+        var saved = JSON.parse(localStorage.getItem(STORE) || '[]');
+        wrapper.querySelectorAll('.menu-item.menu-accordion').forEach(function (item) {
+            if (saved.indexOf(keyOf(item)) > -1) openItem(item);
         });
-        // pinned items (Dashboards) search e-o filter hoy
-        allTop.forEach(function (el) {
-            if (groupOf(el)) return;
-            var match = !query || el.textContent.toLowerCase().indexOf(query) > -1;
-            el.classList.toggle('nrb-hide', !match);
-        });
-    }
+    } catch (e) {}
 
-    groupOrder.forEach(function (label) {
-        var g = groupMap[label];
-        var open = groupState[label] === true;
-        g.items.forEach(function (el) {
-            if (el.classList.contains('show') || el.querySelector('.menu-link.active')) open = true;
-        });
-        g.open = open;
-
-        function toggle() {
-            g.open = !g.open;
-            groupState[label] = g.open;
-            writeJSON(STORE_GROUPS, groupState);
-            applyVisibility();
-        }
-        g.header.addEventListener('click', toggle);
-        g.header.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-        });
-    });
-    // je group e current page ache seta save kore rakhi
-    groupOrder.forEach(function (label) {
-        if (groupMap[label].open) groupState[label] = true;
-    });
-    if (groupOrder.length) writeJSON(STORE_GROUPS, groupState);
-
-    // ---------- 5) Search ----------
-    if (container && groupOrder.length) {
-        var box = document.createElement('div');
-        box.className = 'nrb-search px-3 mb-3';
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.placeholder = 'Search menu';
-        input.setAttribute('aria-label', 'Search menu');
-        box.appendChild(input);
-        container.parentNode.insertBefore(box, container);
-
-        input.addEventListener('input', function () {
-            query = input.value.trim().toLowerCase();
-            tempOpened.forEach(function (it) {
-                if (!it._nrbWasOpen) it.classList.remove('show');
-                delete it._nrbWasOpen;
-            });
-            tempOpened = [];
-            if (query) {
-                allTop.forEach(function (el) {
-                    if (el.classList.contains('menu-accordion') && el.textContent.toLowerCase().indexOf(query) > -1
-                        && titleOf(el).indexOf(query) === -1) {
-                        el._nrbWasOpen = el.classList.contains('show');
-                        el.classList.add('show');
-                        tempOpened.push(el);
-                    }
-                });
-            }
-            applyVisibility();
-        });
-    }
-    applyVisibility();
-
-    // ---------- 6) Khola/bondho kora menu mone rakhi ----------
-    function saveMenus() {
-        if (query) return;
+    // 3) Khola/bondho korle save kore rakhi
+    function save() {
         var keys = [];
         wrapper.querySelectorAll('.menu-item.menu-accordion.show').forEach(function (i) { keys.push(keyOf(i)); });
-        writeJSON(STORE_MENUS, keys);
+        try { localStorage.setItem(STORE, JSON.stringify(keys)); } catch (e) {}
     }
     wrapper.addEventListener('click', function (e) {
-        if (e.target.closest('.menu-accordion > .menu-link')) setTimeout(saveMenus, 400);
+        if (e.target.closest('.menu-accordion > .menu-link')) setTimeout(save, 400);
     });
-    saveMenus();
+    save();
 })();
 </script>
