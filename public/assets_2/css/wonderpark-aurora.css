@@ -163,3 +163,17 @@ html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one { backgrou
 html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one :is(span, i) { color: #fff !important; opacity: 1; position: relative; z-index: 1; }
 html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one::before { display: none; }
 html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one:hover { background: var(--wp-primary-dark) !important; }
+
+/* Clients Review photo panel: porishkar chobi, niche halka shade, badge kate na */
+html body.dark_bg .testimonials-section .content-block { display: flex; flex-direction: column; justify-content: flex-end; min-height: 440px; margin: 0; padding: 36px; overflow: hidden; }
+html body.dark_bg .testimonials-section .content-block::before { background: linear-gradient(0deg, rgba(20, 36, 25, .82), rgba(20, 36, 25, 0) 58%); }
+html body.dark_bg .testimonials-section .content-block .title-box { margin: 0; padding: 0; }
+html body.dark_bg .testimonials-section .content-block :is(.sub-title, .sec-title) { color: #fff !important; }
+html body.dark_bg .testimonials-section .content-block .award {
+    position: absolute; top: 20px; right: 20px; left: auto; bottom: auto; width: auto; height: auto; margin: 0;
+    display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px;
+    background: rgba(255, 255, 255, .94); transform: none !important;
+}
+html body.dark_bg .testimonials-section .content-block .award img { width: 32px; margin: 0; filter: brightness(0) opacity(.75); }
+html body.dark_bg .testimonials-section .content-block .award h4 { margin: 0; color: var(--wp-ink) !important; font-size: 12px; line-height: 1.35; letter-spacing: 0; text-transform: capitalize; text-align: left; }
+html body.dark_bg .testimonials-section .content-block .award::before, html body.dark_bg .testimonials-section .content-block .award::after { display: none; }
