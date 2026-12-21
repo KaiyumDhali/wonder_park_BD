@@ -1934,6 +1934,10 @@
                                         <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
                                         <span class="menu-title">Shift &amp; Duty Assign</span>
                                     </a>
+                                    <a class="menu-link {{ request()->routeIs('duty_assign.report') ? 'active' : '' }}" href="{{ route('duty_assign.report') }}">
+                                        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                                        <span class="menu-title">Shift Attendance</span>
+                                    </a>
                                 @endcan
                                 <!--end:Menu link-->
 
