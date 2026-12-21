@@ -73,6 +73,23 @@ class PayrollCalculator
         }
         $presentDates = $presentDates + $ooDates;
 
+        // Night duty thakle punch-er tarikh na, duty-r tarikh onujayi present
+        $nightRows = [];
+        $shiftService = new ShiftAttendance();
+        if ($shiftService->hasNightDuty($employeeId, $monthStart, $monthEnd)) {
+            $presentDates = [];
+            foreach ($shiftService->days($employeeId, $monthStart, $monthEnd) as $date => $day) {
+                if (!$day['in'] || (isset($absDates[$date]) && !isset($ooDates[$date]))) {
+                    continue;
+                }
+                $presentDates[$date] = true;
+                if ($day['shift'] && $day['shift']->is_night && $day['shift']->night_allowance > 0) {
+                    $nightRows[$date] = (float) $day['shift']->night_allowance;
+                }
+            }
+            $presentDates += $ooDates;
+        }
+
         $r = $this->classifyDays(
             $periodStart, $periodEnd, $weekendNames, $holidays, $presentDates, $leaveDates
         );
@@ -118,6 +135,12 @@ class PayrollCalculator
         }
 
         // Absent deduction
+        $nightAmount = round(array_sum($nightRows), 2);
+        if ($nightAmount > 0) {
+            $rows[] = ['head_id' => 0, 'head_name' => 'Night Allowance (' . count($nightRows) . ' night)', 'head_type' => 'Income', 'amount' => $nightAmount];
+            $totalIncome += $nightAmount;
+        }
+
         $absentDeduction = round($perDay * $r['absent_days'], 2);
         if ($absentDeduction > 0) {
             $rows[] = ['head_id' => 0, 'head_name' => 'Absent Deduction', 'head_type' => 'Deduction', 'amount' => $absentDeduction];

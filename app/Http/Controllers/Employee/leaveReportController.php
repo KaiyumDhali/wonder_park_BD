@@ -205,6 +205,7 @@ return view('pages.employee.leave_report.late_of_leave', compact('allEmpBranch',
             FROM LeaveData ORDER BY eorder
             ";
         $employeeDetails = DB::select($query);
+        $this->applyNightLate($employeeDetails, $startDate, $endDate, $countEarly);
         $this->applyLatePolicy($employeeDetails, $year, $startDate);
 
         if ($pdf == "list") {
@@ -218,6 +219,37 @@ return view('pages.employee.leave_report.late_of_leave', compact('allEmpBranch',
             return $pdf->stream(Carbon::now().'-recentstat.pdf');
         }
     }
+    // Night duty ache emon employee der late count shift onujayi
+    private function applyNightLate(array $employees, $startDate, $endDate, $countEarly)
+    {
+        $service = new \App\Services\ShiftAttendance();
+        $from = Carbon::parse($startDate);
+        $to = Carbon::parse($endDate)->startOfDay();
+        $weekends = DB::table('weekend_days')->pluck('weekend_day')->map(fn ($d) => strtolower(trim($d)))->all();
+        $holidays = DB::table('holidays')->where('date', '<=', $endDate)->where('end_date', '>=', $startDate)->get();
+
+        foreach ($employees as $e) {
+            if (!$service->hasNightDuty((int) $e->eid, $from, $to)) {
+                continue;
+            }
+            $approved = DB::table('employee_delayin_earlyouts')->where('employee_id', $e->eid)
+                ->whereBetween('date', [$startDate, $endDate])->get(['date', 'status']);
+            $has = fn ($date, $types) => $approved->contains(fn ($x) => substr($x->date, 0, 10) === $date && in_array($x->status, $types));
+            $count = 0;
+
+            foreach ($service->days((int) $e->eid, $from, $to) as $date => $d) {
+                $off = in_array(strtolower(Carbon::parse($date)->format('l')), $weekends)
+                    || $holidays->contains(fn ($h) => substr($h->date, 0, 10) <= $date && substr($h->end_date, 0, 10) >= $date);
+                $late = $d['late'] && !$has($date, ['delay_in', 'out_of_office']);
+                $early = $countEarly && $d['early'] && !$has($date, ['early_out', 'out_of_office']);
+                if (!$off && ($late || $early)) {
+                    $count++;
+                }
+            }
+            $e->Late_Count = $count;
+        }
+    }
+
         private function applyLatePolicy(array &$employees, $year, $monthStart)
     {
         $policy = LateLeavePolicy::current();
