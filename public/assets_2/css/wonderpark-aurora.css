@@ -1,6 +1,5 @@
 /* Wonder Park v3: "Lake morning" layer. wonderpark-premium.css er pore load hoy.
    Rong badlate shudhu :root er value change korun. */
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap');
 
 :root {
     --wp-bg: #f5f9f8;  --wp-sand: #e8f1ef;  --wp-sage: #e3f0ee;
@@ -158,3 +157,9 @@ html body.dark_bg .about-us-section { padding: 110px 0; background: var(--wp-bg)
 html body.dark_bg .about-us-section .row { align-items: center; }
 html body.dark_bg .about-us-section .image img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; box-shadow: var(--wp-shadow); }
 html body.dark_bg .amenities-section { padding: 100px 0; }
+
+/* Room buttons: hover chharao porishkar */
+html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one { background: var(--wp-primary) !important; color: #fff !important; opacity: 1; }
+html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one :is(span, i) { color: #fff !important; opacity: 1; position: relative; z-index: 1; }
+html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one::before { display: none; }
+html body.dark_bg .room-block-two .link-btn a.theme-btn.btn-style-one:hover { background: var(--wp-primary-dark) !important; }

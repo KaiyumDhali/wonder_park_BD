@@ -432,6 +432,15 @@
     </style>
 
 
+    {{-- Notun design load howar age purono design jeno dekha na jay --}}
+    <script>
+        document.documentElement.classList.add('wp-loading');
+        setTimeout(function () { document.documentElement.classList.remove('wp-loading'); }, 3000);
+    </script>
+    <style>html.wp-loading { background: #faf7f0; } html.wp-loading body { visibility: hidden; }</style>
+    <link rel="preload" href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=2" as="style" />
+    <link rel="preload" href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=6" as="style" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap" />
 </head>
 
 <body class="dark_bg">
@@ -1032,7 +1041,8 @@
 
     <!-- Wonder Park premium design layer (must stay last) -->
     <link href="{{ asset('assets_2/css/wonderpark-premium.css') }}?v=2" rel="stylesheet" />
-    <link href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=5" rel="stylesheet" />
+    <link href="{{ asset('assets_2/css/wonderpark-aurora.css') }}?v=6" rel="stylesheet" />
+    <script>document.documentElement.classList.remove('wp-loading');</script>
 </body>
 
 </html>
