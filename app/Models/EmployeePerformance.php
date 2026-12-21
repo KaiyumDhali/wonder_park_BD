@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class EmployeePerformance extends Model
 {
     use HasFactory;
-    
+
+    // Protita performance type e maximum mark
+    public const MAX_MARK = 10;
+
     protected $guarded = ['id', 'created_at', 'updated_at'];
 
     public function employee() {

@@ -2180,6 +2180,17 @@
                                 </a>
                             @endcan
                             <!--end:Menu link-->
+                            <!--begin:Menu link-->
+                            @can('read employee performance')
+                                <a class="menu-link {{ request()->routeIs('employee_performance_report') ? 'active' : '' }}"
+                                    href="{{ route('employee_performance_report') }}">
+                                    <span class="menu-bullet">
+                                        <span class="bullet bullet-dot"></span>
+                                    </span>
+                                    <span class="menu-title">Performance Report</span>
+                                </a>
+                            @endcan
+                            <!--end:Menu link-->
 
                         </div>
                         <!--end:Menu item-->

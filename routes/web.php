@@ -842,6 +842,7 @@ Route::get('finish-good-wise-stock-search/{startDate}/{endDate}/{warehouseId}/{p
 
         // performance
         Route::resource('performance_type', PerformanceTypeController::class);
+        Route::get('employee_performance_report', [EmployeePerformanceController::class, 'report'])->name('employee_performance_report');
         Route::resource('employee_performance', EmployeePerformanceController::class);
         Route::get('employeePerformanceBranchDetails/{id}', [EmployeePerformanceController::class, 'employeePerformanceBranchDetails'])->name('employeePerformanceBranchDetails');
         Route::get('employeePerformancType/{id}', [EmployeePerformanceController::class, 'employeePerformancType'])->name('employeePerformancType');
