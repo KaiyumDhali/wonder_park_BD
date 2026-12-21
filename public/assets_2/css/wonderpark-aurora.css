@@ -151,3 +151,10 @@ html body.dark_bg :is(.gallery-section-four, .blog-section, .room-grid-section, 
 html body.dark_bg :is(.card, .team-block-one .inner-box, .why-choose-us-block .inner-box, .rd-dish-card, .rd-venue-card, .rd-offer-card, .booking-card, .booking-summary-card, .facilities-card, .policy-card, .help-card, .shad-card, .family-block) { border: 1px solid var(--wp-line); border-radius: 26px !important; overflow: hidden; box-shadow: 0 18px 44px -32px rgba(31, 51, 38, .4) !important; }
 html body.dark_bg .card-img-top { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 html body.dark_bg .news-block-two .image img, html body.dark_bg .map-section-two iframe { border-radius: 26px; }
+
+/* Original home sections in the resort look */
+html body.dark_bg :is(.about-us-section, .amenities-section, .room-section) { margin: 0; border-radius: 0; }
+html body.dark_bg .about-us-section { padding: 110px 0; background: var(--wp-bg); }
+html body.dark_bg .about-us-section .row { align-items: center; }
+html body.dark_bg .about-us-section .image img { width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; box-shadow: var(--wp-shadow); }
+html body.dark_bg .amenities-section { padding: 100px 0; }
