@@ -144,9 +144,7 @@
 
             <div class="title-box text-center">
                 <div class="sub-title mb-4">Service since 2015</div>
-                <div class="text">Our objective at Wonder Park is to bring together our visitor's societies and spirits with
-                    our own, communicating enthusiasm <br> and liberality in the food we share. Official Chef and Owner
-                    Philippe Massoud superbl.</div>
+                <div class="text">Wonder Park &amp; Eco Resort in Narsingdi brings together nature, rides and comfortable rooms, so families and friends can relax and make memories together.</div>
             </div>
             
             
