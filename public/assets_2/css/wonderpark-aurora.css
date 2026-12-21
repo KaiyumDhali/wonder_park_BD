@@ -185,3 +185,12 @@ html body.dark_bg section.about-section-two :is(.text, .text-two) { color: var(-
 html body.dark_bg section.about-section-two .text br { display: none; }
 html body.dark_bg section.about-section-two .title-text { margin-bottom: 50px; }
 html body.dark_bg section.about-section-two :is(.image, .image-two) img { width: 100%; border-radius: 28px; box-shadow: var(--wp-shadow); }
+
+/* Rooms page search box: halka, sobuj tone */
+html body.dark_bg .room-grid-section .room-filter-box { background: #edf3e9 !important; border: 1px solid #d8e4d2 !important; border-radius: 28px; padding: 26px 30px; box-shadow: 0 18px 44px -32px rgba(31, 51, 38, .4); }
+html body.dark_bg .room-grid-section .room-filter-box label { color: var(--wp-ink) !important; }
+html body.dark_bg .room-grid-section .room-filter-box :is(input, select, .ui-selectmenu-button, .nice-select) { background-color: #fff !important; border-color: #d8e4d2 !important; }
+html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn) { background: var(--wp-primary) !important; color: #fff !important; border: 0; border-radius: 999px; }
+html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn) * { color: #fff !important; }
+html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn)::before { display: none; }
+html body.dark_bg .room-grid-section .room-filter-box :is(button, .theme-btn):hover { background: var(--wp-primary-dark) !important; }
