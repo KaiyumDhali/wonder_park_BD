@@ -1909,7 +1909,7 @@
                 {{-- Add: HR Admin Setup Menu item --}}
                 @canany(['read timetable', 'read holiday'])
                     <div data-kt-menu-trigger="click"
-                        class="menu-item menu-accordion {{ request()->routeIs('work_time*', 'promotion*', 'announcement*', 'holiday*') ? 'here show' : '' }}">
+                        class="menu-item menu-accordion {{ request()->routeIs('work_time*', 'duty_assign*', 'promotion*', 'announcement*', 'holiday*') ? 'here show' : '' }}">
                         <!--begin:Menu link-->
                         <span class="menu-link">
                             <i class="bi bi-card-list fs-2"></i>
@@ -1929,6 +1929,10 @@
                                             <span class="bullet bullet-dot"></span>
                                         </span>
                                         <span class="menu-title">Set Timetable </span>
+                                    </a>
+                                    <a class="menu-link {{ request()->routeIs('duty_assign.*') ? 'active' : '' }}" href="{{ route('duty_assign.index') }}">
+                                        <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                                        <span class="menu-title">Shift &amp; Duty Assign</span>
                                     </a>
                                 @endcan
                                 <!--end:Menu link-->

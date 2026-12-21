@@ -191,6 +191,7 @@ class EmployeeController extends Controller {
         // dd($employees);
         $validatedData = $request->validate([
             'branch_id' => 'required|integer',
+            'work_time_id' => 'nullable|integer|exists:work_times,id',
             'type_id' => 'required|integer',
             'department_id' => 'required|integer',
             'section_id' => 'required|integer',
@@ -394,6 +395,7 @@ class EmployeeController extends Controller {
         // Validate the request data
         $validatedData = $request->validate([
             'branch_id' => 'sometimes|required|integer',
+            'work_time_id' => 'nullable|integer|exists:work_times,id',
             'type_id' => 'required|integer',
             'department_id' => 'required|integer',
             'section_id' => 'required|integer',

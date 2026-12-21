@@ -852,6 +852,10 @@ Route::get('finish-good-wise-stock-search/{startDate}/{endDate}/{warehouseId}/{p
     Route::prefix('hradmin')->group(function () {
         // time table 
         Route::resource('work_time', WorkTimeController::class);
+        Route::get('duty_assign', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'index'])->name('duty_assign.index');
+        Route::post('duty_assign', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'store'])->name('duty_assign.store');
+        Route::post('duty_assign/shift/{id}', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'shift'])->name('duty_assign.shift');
+        Route::delete('duty_assign/{id}', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'destroy'])->name('duty_assign.destroy');
         Route::resource('late_time', LateTimeController::class);
         Route::resource('break_time', BreakTimeController::class);
         Route::resource('weekend_day', WeekendDayController::class);

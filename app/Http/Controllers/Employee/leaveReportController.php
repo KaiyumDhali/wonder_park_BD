@@ -194,7 +194,7 @@ return view('pages.employee.leave_report.late_of_leave', compact('allEmpBranch',
                                      WHERE x.employee_id = p.emp_id AND x.date = p.punch_date
                                        AND x.status IN ('delay_in', 'out_of_office'))) AS is_late,
                     ($countEarly = 1 AND p.punches >= 2
-                     AND TIME(p.last_punch) < TIME((SELECT end_time FROM work_times ORDER BY id DESC LIMIT 1))
+                     AND TIME(p.last_punch) < TIME((SELECT end_time FROM work_times WHERE is_night = 0 ORDER BY id DESC LIMIT 1))
                      AND NOT EXISTS (SELECT 1 FROM employee_delayin_earlyouts x
                                      WHERE x.employee_id = p.emp_id AND x.date = p.punch_date
                                        AND x.status IN ('early_out', 'out_of_office'))) AS is_early

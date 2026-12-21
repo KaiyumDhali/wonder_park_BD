@@ -72,6 +72,15 @@
                                                 </select>
                                             </div> 
                                             <div class="card-body pt-0 pb-5">
+                                                <label class="form-label">Default Shift</label>
+                                                <select class="form-select form-select-sm" name="work_time_id">
+                                                    <option value="">--Select Shift--</option>
+                                                    @foreach (\Illuminate\Support\Facades\DB::table('work_times')->whereNotNull('name')->get() as $shift)
+                                                        <option value="{{ $shift->id }}">{{ $shift->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="card-body pt-0 pb-5">
                                                 <label class="required form-label">Employee Type</label>
                                                 <select class="form-select form-select-sm" data-control="select2"  name="type_id" required>
                                                     <option selected value="">Select Employee Type</option>
