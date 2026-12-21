@@ -1019,7 +1019,6 @@
                             <div class="ico"><i class="fa-solid fa-id-card"></i></div>
                             <div class="body">
                                 <p><strong>Please note:</strong> a valid National ID (NID) card is mandatory at check-in for every guest entering the room.</p>
-                                <span class="bn">চেক-ইনের সময় রুমে প্রবেশের জন্য অবশ্যই একটি বৈধ এনআইডি কার্ড সাথে রাখতে হবে।</span>
                             </div>
                         </div>
 
@@ -1196,7 +1195,6 @@
                                 <div class="ico"><i class="fa-solid fa-id-card"></i></div>
                                 <div class="body">
                                     <p><strong>Reminder:</strong> please bring a valid NID card &mdash; it is required to enter the room at check-in.</p>
-                                    <span class="bn">অনুগ্রহ করে চেক-ইনের সময় বৈধ এনআইডি কার্ড সাথে আনুন।</span>
                                 </div>
                             </div>
 
