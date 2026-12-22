@@ -107,7 +107,7 @@ class DutyAssignController extends Controller
                 $sum = ['employee' => $e->employee_code . ' - ' . $e->employee_name, 'present' => 0, 'late' => 0, 'night' => 0, 'allowance' => 0];
 
                 foreach ((new \App\Services\ShiftAttendance())->days($e->id, $from, $to) as $date => $d) {
-                    ['shift' => $shift, 'in' => $in, 'out' => $out, 'late' => $late] = $d;
+                    ['shift' => $shift, 'in' => $in, 'out' => $out, 'late' => $late, 'night_off' => $nightOff] = $d;
                     $rows[] = [
                         'date' => $date,
                         'employee' => $sum['employee'],
@@ -115,7 +115,7 @@ class DutyAssignController extends Controller
                         'in' => $in?->format('d M h:i A'),
                         'out' => $out?->format('d M h:i A'),
                         'hours' => $out ? gmdate('H:i', $out->getTimestamp() - $in->getTimestamp()) : null,
-                        'status' => !$in ? 'No punch' : ($late ? 'Late' : 'Present'),
+                        'status' => $nightOff ? ($in ? 'Extra duty (Night Off)' : 'Night Off') : (!$in ? 'No punch' : ($late ? 'Late' : 'Present')),
                     ];
                     if ($in) {
                         $sum['present']++;

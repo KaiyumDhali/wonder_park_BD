@@ -38,7 +38,7 @@
             <table class="table table-row-bordered align-middle">
                 <thead><tr class="fw-bold">
                     <th>Rank</th><th>Employee</th><th>Department</th><th>Working days</th><th>Present</th><th>Absent</th>
-                    <th>Late</th><th>Leave</th><th>Holiday</th><th>Weekend</th><th>Extra duty</th><th class="min-w-150px">Attendance %</th>
+                    <th>Late</th><th>Leave</th><th>Holiday</th><th>Weekend</th><th>Night Off</th><th>Extra duty</th><th class="min-w-150px">Attendance %</th>
                 </tr></thead>
                 <tbody>
                     @forelse ($rows as $r)
@@ -48,7 +48,7 @@
                             <td>{{ $r['department'] }}</td>
                             <td>{{ $r['working'] }}</td><td>{{ $r['present'] }}</td><td>{{ $r['absent'] }}</td>
                             <td>{{ $r['late'] }}</td><td>{{ $r['leave'] }}</td><td>{{ $r['holiday'] }}</td>
-                            <td>{{ $r['weekend'] }}</td><td>{{ $r['extra'] }}</td>
+                            <td>{{ $r['weekend'] }}</td><td>{{ $r['night_off'] }}</td><td>{{ $r['extra'] }}</td>
                             <td>
                                 @if ($r['ratio'] === null)
                                     -
@@ -61,11 +61,11 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="12" class="text-center">No data found</td></tr>
+                        <tr><td colspan="13" class="text-center">No data found</td></tr>
                     @endforelse
                 </tbody>
             </table>
-            <div class="text-muted fs-8">Attendance % = Present / Working days. Weekend, holiday and approved leave are not working days.</div>
+            <div class="text-muted fs-8">Attendance % = Present / Working days. Weekend, holiday, approved leave and Night Off are not working days.</div>
         </div></div>
 
         @if ($type === 'yearly' && $rows)

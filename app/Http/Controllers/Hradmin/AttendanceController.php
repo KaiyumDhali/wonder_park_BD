@@ -79,7 +79,7 @@ class AttendanceController extends Controller {
             ->first();
 
         $this->shiftChart($result, (int) $employeeId, $startDate, $endDate);
-        $workingDay = $result->TotalDay - ($result->holiday + $result->weekend);
+        $workingDay = $result->TotalDay - ($result->holiday + $result->weekend + ($result->night_off ?? 0));
         $Present = intval($result->Present);
         $Leave = intval($result->monthly_leave);
         $LateIn = intval($result->late_in);
@@ -244,8 +244,10 @@ class AttendanceController extends Controller {
         $Holiday = intval($result->holiday);
         $Weekend = intval($result->weekend);
 
+        $NightOff = intval($result->night_off ?? 0);
+
         if ($Holiday == 0 && $Weekend == 0) {
-            $Absent = $TotalEmployees - ($Present + $OutOfOffice + $Leave);
+            $Absent = $TotalEmployees - ($Present + $OutOfOffice + $Leave + $NightOff);
         } else {
             $Absent = 0;
         }
@@ -260,6 +262,9 @@ class AttendanceController extends Controller {
             ['Holiday', $Holiday],
             ['Weekend', $Weekend],
         ];
+        if ($NightOff > 0) {
+            $chartData[] = ['Night Off', $NightOff];
+        }
         return response()->json($chartData);
     }
 
@@ -602,7 +607,7 @@ class AttendanceController extends Controller {
         [$from, $to] = [Carbon::parse($startDate), Carbon::parse($endDate)];
         $shiftIds = $service->ids($from, $to);
         $service->overlay($absentSearch, fn ($r) => in_array((int) $r->id, $shiftIds) ? (int) $r->id : null, $from, $to, 'h:i:s A');
-        $absentSearch = $absentSearch->filter(fn ($r) => $r->InTime !== 'Absent' || $r->remarks)->values();
+        $absentSearch = $absentSearch->filter(fn ($r) => !in_array($r->InTime, ['Absent', 'Night Off']) || $r->remarks)->values();
 
         if ($pdf == "list") {
             return response()->json($absentSearch);
@@ -711,7 +716,7 @@ class AttendanceController extends Controller {
             $date = substr($r->_date, 0, 10);
             $day = $service->cached((int) $r->id, $from, $to)[$date] ?? null;
 
-            return !$day || !$day['in'] || DB::table('employee_delayin_earlyouts')
+            return !$day || (!$day['in'] && !$day['night_off']) || DB::table('employee_delayin_earlyouts')
                 ->where('employee_id', $r->id)->where('date', $date)->where('status', 'absences')->exists();
         })->values();
 
@@ -890,8 +895,13 @@ class AttendanceController extends Controller {
         $outside = DB::table('employee_delayin_earlyouts')->where('employee_id', $employeeId)
             ->whereBetween('date', [$startDate, $endDate])->where('status', 'out_of_office')
             ->pluck('date')->map(fn ($d) => substr($d, 0, 10))->all();
+        $nightOff = $service->nightOffDates($employeeId, $from, $to);
+        $result->night_off = count($nightOff);
         $result->Present = $result->late_in = 0;
         foreach ($service->cached($employeeId, $from, $to) as $date => $day) {
+            if ($day['night_off']) {
+                continue; // Night Off e duty korle extra, present e gona hobe na
+            }
             $result->Present += ($day['in'] || in_array($date, $outside)) ? 1 : 0;
             $result->late_in += ($day['late'] && !in_array($date, $outside)) ? 1 : 0;
         }
@@ -902,9 +912,10 @@ class AttendanceController extends Controller {
         $service = new ShiftAttendance();
         $day = Carbon::parse($date);
         $lateTime = DB::table('late_times')->orderByDesc('id')->value('late_time');
+        $result->night_off = 0;
         foreach ($service->ids($day, $day) as $id) {
             $today = $service->cached($id, $day, $day)[$date] ?? null;
-            if (!$today || !$today['shift'] || !DB::table('employees')->where('id', $id)->exists()) {
+            if (!$today || (!$today['shift'] && !$today['night_off']) || !DB::table('employees')->where('id', $id)->exists()) {
                 continue;
             }
             $first = DB::table('attendances')->where('employee_id', $id)->where('date_only_record', $date)
@@ -912,6 +923,9 @@ class AttendanceController extends Controller {
             $result->Present += ($today['in'] ? 1 : 0) - ($first ? 1 : 0);
             $wasLate = $first && $lateTime && Carbon::parse($first)->format('H:i:s') > $lateTime;
             $result->late_in += ($today['late'] ? 1 : 0) - ($wasLate ? 1 : 0);
+            if (!$today['in'] && isset($service->nightOffDates($id, $day, $day)[$date])) {
+                $result->night_off++;
+            }
         }
     }
 
@@ -931,13 +945,16 @@ class AttendanceController extends Controller {
             $today = $service->cached($e->id, $day, $day)[$date] ?? null;
             $row = $rows->firstWhere('section_name', $e->section_name);
             $gender = strtolower((string) $e->gender);
-            if (!$row || !$today || !$today['shift'] || !in_array($gender, ['male', 'female'])) {
+            if (!$row || !$today || (!$today['shift'] && !$today['night_off']) || !in_array($gender, ['male', 'female'])) {
                 continue;
             }
             $punched = DB::table('attendances')->where('employee_id', $e->id)->where('date_only_record', $date)->exists();
             $change = ($today['in'] ? 1 : 0) - ($punched ? 1 : 0);
             $row->{$gender . '_present'} += $change;
             $row->{$gender . '_absent'} -= $change;
+            if (!$today['in'] && $today['night_off']) {
+                $row->{$gender . '_absent'}--;
+            }
         }
         foreach ($rows as $row) {
             $row->TotalP = $row->male_present + $row->female_present;

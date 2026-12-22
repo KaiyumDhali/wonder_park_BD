@@ -90,8 +90,11 @@ class PayrollCalculator
             $presentDates += $ooDates;
         }
 
+        // Night Off working day na, tai absent deduction hobe na
+        $nightOff = $shiftService->nightOffDates($employeeId, $monthStart, $monthEnd);
+
         $r = $this->classifyDays(
-            $periodStart, $periodEnd, $weekendNames, $holidays, $presentDates, $leaveDates
+            $periodStart, $periodEnd, $weekendNames, $holidays + $nightOff, $presentDates, $leaveDates
         );
 
         $perDay = $daysInMonth > 0 ? $gross / $daysInMonth : 0;

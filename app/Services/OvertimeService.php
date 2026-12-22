@@ -123,7 +123,7 @@ class OvertimeService
                 $duty = $shiftService->cached((int) $e->id, $start->copy(), $end->copy()->startOfDay());
                 $byDate = $days->keyBy(fn ($d) => Carbon::parse($d->date_only_record)->toDateString());
                 $days = collect($duty)->map(function ($day, $date) use ($byDate) {
-                    if (!$day['shift']) {
+                    if (!$day['shift'] && !$day['night_off']) {
                         return $byDate->get($date);
                     }
 
@@ -142,7 +142,7 @@ class OvertimeService
                 $date = Carbon::parse($d->date_only_record)->toDateString();
                 $first = Carbon::parse($d->first_punch);
                 $last = Carbon::parse($d->last_punch);
-                $isOff = isset($holidays[$date]) || in_array(strtolower(Carbon::parse($date)->format('l')), $weekend);
+                $isOff = isset($holidays[$date]) || !empty($duty[$date]['night_off']) || in_array(strtolower(Carbon::parse($date)->format('l')), $weekend);
 
                 // A single punch means the out time is missing: cannot calculate.
                 if ((int) $d->punches < 2) {

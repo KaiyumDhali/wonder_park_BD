@@ -34,7 +34,8 @@ class AttendanceSummary
             ->where('leave_start_date', '<=', $range[1])->where('leave_end_date', '>=', $range[0])
             ->get(['employee_id', 'leave_start_date as s', 'leave_end_date as e'])->groupBy('employee_id');
         $manual = DB::table('employee_delayin_earlyouts')->whereIn('employee_id', $ids)
-            ->whereIn('status', ['out_of_office', 'absences'])->whereBetween('date', $range)
+            ->whereIn('status', ['out_of_office', 'absences'])
+            ->whereBetween('date', [$from->copy()->subDay()->toDateString(), $range[1]])
             ->get(['employee_id', 'date', 'status'])->groupBy('employee_id');
 
         $shifts = DB::table('work_times')->get()->keyBy('id');
@@ -59,22 +60,23 @@ class AttendanceSummary
                 'department' => $departments[$e->department_id] ?? '',
                 'designation' => $designations[$e->designation_id] ?? '',
                 'working' => 0, 'present' => 0, 'absent' => 0, 'late' => 0,
-                'leave' => 0, 'holiday' => 0, 'weekend' => 0, 'extra' => 0,
+                'leave' => 0, 'holiday' => 0, 'weekend' => 0, 'night_off' => 0, 'extra' => 0,
                 'ratio' => null, 'rank' => null, 'months' => [],
             ];
 
             if ($begin->lte($to)) {
-                $days = $this->days($begin, $to, $punches->get($e->id, collect())->pluck('date_time_record')->all(),
-                    $assigns->get($e->id, collect()), $shifts, $e->work_time_id);
-                $onLeave = $this->dates($leaves->get($e->id, collect()), $begin, $to);
                 $marked = $manual->get($e->id, collect())->pluck('status', 'date');
+                $days = $this->days($begin, $to, $punches->get($e->id, collect())->pluck('date_time_record')->all(),
+                    $assigns->get($e->id, collect()), $shifts, $e->work_time_id, $marked->all());
+                $onLeave = $this->dates($leaves->get($e->id, collect()), $begin, $to);
 
                 foreach ($days as $date => $day) {
                     $status = $marked[$date] ?? null;
                     $came = $status !== 'absences' && ($day['in'] || $status === 'out_of_office');
                     $off = isset($onLeave[$date]) ? 'leave'
                         : (isset($holidays[$date]) ? 'holiday'
-                        : (in_array(Carbon::parse($date)->format('l'), $weekends, true) ? 'weekend' : null));
+                        : (in_array(Carbon::parse($date)->format('l'), $weekends, true) ? 'weekend'
+                        : ($day['night_off'] ? 'night_off' : null)));
 
                     if ($off) {
                         $row[$off]++;
@@ -137,7 +139,7 @@ class AttendanceSummary
     }
 
     // Month dhore hisab, jate yearly report slow na hoy
-    private function days(Carbon $from, Carbon $to, array $punches, $assigns, $shifts, $defaultId): array
+    private function days(Carbon $from, Carbon $to, array $punches, $assigns, $shifts, $defaultId, array $marked): array
     {
         $service = new ShiftAttendance();
         $shiftFor = function (string $date) use ($assigns, $shifts, $defaultId) {
@@ -152,7 +154,7 @@ class AttendanceSummary
             $min = $start->copy()->subDays(2)->toDateTimeString();
             $max = $end->copy()->addDays(3)->toDateTimeString();
             $slice = array_values(array_filter($punches, fn ($p) => $p >= $min && $p <= $max));
-            $days += $service->build($slice, $shiftFor, $start, $end);
+            $days += $service->build($slice, $shiftFor, $start, $end, $marked);
         }
 
         return $days;

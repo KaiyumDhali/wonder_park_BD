@@ -20,7 +20,7 @@ class ShiftAttendance
 
         return DB::table('employees')->whereNotNull('work_time_id')->pluck('id')
             ->merge(DB::table('duty_assigns')->where('from_date', '<=', $to->toDateString())
-                ->where('to_date', '>=', $from->toDateString())->pluck('employee_id'))
+                ->where('to_date', '>=', $from->copy()->subDay()->toDateString())->pluck('employee_id'))
             ->map(fn ($id) => (int) $id)->unique()->values()->all();
     }
 
@@ -41,7 +41,7 @@ class ShiftAttendance
         foreach ($rows as $row) {
             $id = $idOf($row);
             $day = $id ? ($this->cached($id, $from, $to)[substr($row->_date, 0, 10)] ?? null) : null;
-            if (!$day || !$day['shift']) {
+            if (!$day || (!$day['shift'] && !$day['night_off'])) {
                 continue; // oi din kono shift nai: ager hisab
             }
             ['in' => $in, 'out' => $out] = $day;
@@ -49,11 +49,12 @@ class ShiftAttendance
             // Leave, holiday, weekend er lekha thakbe
             $isTime = $current === '' || in_array($current, ['Absent', 'A']) || preg_match('/^\d{1,2}:\d{2}/', $current);
             if ($isTime) {
-                $row->InTime = $in ? $in->format($format) : ($current === 'A' ? 'A' : 'Absent');
+                $row->InTime = $in ? $in->format($format)
+                    : ($day['night_off'] ? 'Night Off' : ($current === 'A' ? 'A' : 'Absent'));
             }
             $row->OutTime = $out?->format($format);
             if (property_exists($row, 'LateTime')) {
-                $row->LateTime = $isTime && $in ? $this->diff($in, $day['lateAt']) : null;
+                $row->LateTime = $isTime && $in && !$day['night_off'] ? $this->diff($in, $day['lateAt']) : null;
                 $row->WorkTime = $in && $out ? $this->diff($in, $out) : null;
             }
         }
@@ -78,18 +79,57 @@ class ShiftAttendance
             ->whereBetween('date_time_record', [$from->copy()->subDays(2), $to->copy()->addDays(3)])
             ->orderBy('date_time_record')->pluck('date_time_record')->all();
 
+        $marked = DB::table('employee_delayin_earlyouts')->where('employee_id', $employeeId)
+            ->whereIn('status', ['out_of_office', 'absences'])
+            ->whereBetween('date', [$from->copy()->subDay()->toDateString(), $to->toDateString()])
+            ->get(['date', 'status'])->mapWithKeys(fn ($m) => [substr($m->date, 0, 10) => $m->status])->all();
+
         return $this->build($punches, function (string $date) use ($assigns, $shifts, $defaultId) {
             $assign = $assigns->first(fn ($a) => $a->from_date <= $date && $a->to_date >= $date);
 
             return $shifts->get($assign->work_time_id ?? $defaultId);
-        }, $from, $to);
+        }, $from, $to, $marked);
     }
 
-    public function build(array $punches, callable $shiftFor, Carbon $from, Carbon $to): array
+    // Night Off din gulo (weekend, holiday, leave bade). Egulo working day na
+    public function nightOffDates(int $employeeId, Carbon $from, Carbon $to): array
+    {
+        if (!$this->applies($employeeId, $from, $to)) {
+            return [];
+        }
+        $weekends = DB::table('weekend_days')->pluck('weekend_day')->map(fn ($d) => strtolower(trim($d)))->all();
+        $holidays = DB::table('holidays')->where('date', '<=', $to->toDateString())
+            ->where('end_date', '>=', $from->toDateString())->get(['date', 'end_date']);
+        $leaves = DB::table('employee_leave_entries')->where('employee_id', $employeeId)->where('final_status', 1)
+            ->where('leave_start_date', '<=', $to->toDateString())
+            ->where('leave_end_date', '>=', $from->toDateString())->get(['leave_start_date', 'leave_end_date']);
+
+        $dates = [];
+        foreach ($this->cached($employeeId, $from, $to) as $date => $day) {
+            $off = in_array(strtolower(Carbon::parse($date)->format('l')), $weekends, true)
+                || $holidays->contains(fn ($h) => substr($h->date, 0, 10) <= $date && substr($h->end_date, 0, 10) >= $date)
+                || $leaves->contains(fn ($l) => substr($l->leave_start_date, 0, 10) <= $date && substr($l->leave_end_date, 0, 10) >= $date);
+            if ($day['night_off'] && !$off) {
+                $dates[$date] = true;
+            }
+        }
+
+        return $dates;
+    }
+
+    // Raat 12 tar pore shesh howa shift
+    private function crossesMidnight($shift): bool
+    {
+        return $shift && $shift->end_time <= $shift->start_time;
+    }
+
+    // $marked = [date => out_of_office | absences]
+    public function build(array $punches, callable $shiftFor, Carbon $from, Carbon $to, array $marked = []): array
     {
         $punches = collect($punches)->map(fn ($t) => Carbon::parse($t))->sort()->values();
         $last = null; // ager duty te use howa shesh punch
         $days = [];
+        $workedNight = false; // ager din night duty korse kina
 
         // ager rater punch alada korte ek din age theke shuru
         for ($day = $from->copy()->subDay(); $day->lte($to); $day->addDay()) {
@@ -126,8 +166,17 @@ class ShiftAttendance
                 $late = $in && $in->gt($lateAt);
                 $early = $out && $out->lt($end);
             }
+            // Night theke day shift e ferar din "Night Off"
+            $night = $this->crossesMidnight($shift);
+            $status = $marked[$date] ?? null;
+            $nightOff = $workedNight && !$night && $status !== 'absences';
+            if ($nightOff) {
+                $late = $early = false;
+            }
+            $workedNight = $night && $status !== 'absences' && ($in || $status === 'out_of_office');
+
             if ($day->gte($from)) {
-                $days[$date] = compact('shift', 'in', 'out', 'late', 'early', 'lateAt', 'end');
+                $days[$date] = compact('shift', 'in', 'out', 'late', 'early', 'lateAt', 'end') + ['night_off' => $nightOff];
             }
         }
 

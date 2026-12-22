@@ -23,7 +23,7 @@
     <table>
         <thead><tr>
             <th>Rank</th><th class="left">Employee</th><th class="left">Department</th><th>Working</th><th>Present</th><th>Absent</th>
-            <th>Late</th><th>Leave</th><th>Holiday</th><th>Weekend</th><th>Extra</th><th>Attendance %</th>
+            <th>Late</th><th>Leave</th><th>Holiday</th><th>Weekend</th><th>Night Off</th><th>Extra</th><th>Attendance %</th>
         </tr></thead>
         <tbody>
             @forelse ($rows as $r)
@@ -33,11 +33,11 @@
                     <td class="left">{{ $r['department'] }}</td>
                     <td>{{ $r['working'] }}</td><td>{{ $r['present'] }}</td><td>{{ $r['absent'] }}</td>
                     <td>{{ $r['late'] }}</td><td>{{ $r['leave'] }}</td><td>{{ $r['holiday'] }}</td>
-                    <td>{{ $r['weekend'] }}</td><td>{{ $r['extra'] }}</td>
+                    <td>{{ $r['weekend'] }}</td><td>{{ $r['night_off'] }}</td><td>{{ $r['extra'] }}</td>
                     <td><b>{{ $r['ratio'] === null ? '-' : number_format($r['ratio'], 2) . '%' }}</b></td>
                 </tr>
             @empty
-                <tr><td colspan="12">No data found</td></tr>
+                <tr><td colspan="13">No data found</td></tr>
             @endforelse
         </tbody>
     </table>
