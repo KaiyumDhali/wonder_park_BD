@@ -1597,7 +1597,7 @@
         'absent_attendance_list*',
         'emp_delayin_earlyout*',
         'daily_attendance_summary*',
-        'monthly_attendance_time_card*',
+        'monthly_attendance_time_card*', 'attendance_summary',
         'employee_type*',
         'employees*',
         'employee_ledger*'
@@ -1885,6 +1885,17 @@
                                             <span class="bullet bullet-dot"></span>
                                         </span>
                                         <span class="menu-title">Monthly Time Card</span>
+                                    </a>
+                                @endcan
+                                <!--end:Menu link-->
+                                <!--begin:Menu link-->
+                                @can('read attendance')
+                                    <a class="menu-link {{ request()->routeIs('attendance_summary') ? 'active' : '' }}"
+                                        href="{{ route('attendance_summary') }}">
+                                        <span class="menu-bullet">
+                                            <span class="bullet bullet-dot"></span>
+                                        </span>
+                                        <span class="menu-title">Attendance Summary (Monthly/Yearly)</span>
                                     </a>
                                 @endcan
                                 <!--end:Menu link-->

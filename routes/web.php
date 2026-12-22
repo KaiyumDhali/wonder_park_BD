@@ -883,6 +883,9 @@ Route::get('finish-good-wise-stock-search/{startDate}/{endDate}/{warehouseId}/{p
         Route::get('absent_attendance_list', [AttendanceController::class, 'absentAttendanceList'])->name('absent_attendance_list');
          Route::get('absent_attendance_search/{employeeId}/{typeId}/{departmentId}/{sectionId}/{lineId}/{designationId}/{startDate}/{endDate}/{pdf}', [AttendanceController::class, 'absentAttendanceSearch'])->name('absent_attendance_search');
 
+        // monthly / yearly attendance summary
+        Route::get('attendance_summary', [\App\Http\Controllers\Hradmin\AttendanceSummaryController::class, 'index'])->name('attendance_summary');
+
         // attendance report
         Route::resource('attendance', AttendanceController::class);
         Route::get('daily_attendance_search/{employeeID}/{startDate}/{endDate}/{pdf}', [AttendanceController::class, 'dailyAttendanceSearch'])->name('daily_attendance_search');
