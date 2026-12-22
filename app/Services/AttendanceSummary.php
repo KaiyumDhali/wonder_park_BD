@@ -39,6 +39,7 @@ class AttendanceSummary
             ->get(['employee_id', 'date', 'status'])->groupBy('employee_id');
 
         $shifts = DB::table('work_times')->get()->keyBy('id');
+        $nightOffs = (new ShiftAttendance())->manual($ids, $from, $to);
         $assigns = DB::table('duty_assigns')->whereIn('employee_id', $ids)
             ->where('from_date', '<=', $range[1])
             ->where('to_date', '>=', $from->copy()->subDay()->toDateString())
@@ -67,7 +68,7 @@ class AttendanceSummary
             if ($begin->lte($to)) {
                 $marked = $manual->get($e->id, collect())->pluck('status', 'date');
                 $days = $this->days($begin, $to, $punches->get($e->id, collect())->pluck('date_time_record')->all(),
-                    $assigns->get($e->id, collect()), $shifts, $e->work_time_id, $marked->all());
+                    $assigns->get($e->id, collect()), $shifts, $e->work_time_id, $marked->all(), $nightOffs[$e->id] ?? []);
                 $onLeave = $this->dates($leaves->get($e->id, collect()), $begin, $to);
 
                 foreach ($days as $date => $day) {
@@ -139,7 +140,7 @@ class AttendanceSummary
     }
 
     // Month dhore hisab, jate yearly report slow na hoy
-    private function days(Carbon $from, Carbon $to, array $punches, $assigns, $shifts, $defaultId, array $marked): array
+    private function days(Carbon $from, Carbon $to, array $punches, $assigns, $shifts, $defaultId, array $marked, array $manual): array
     {
         $service = new ShiftAttendance();
         $shiftFor = function (string $date) use ($assigns, $shifts, $defaultId) {
@@ -154,7 +155,7 @@ class AttendanceSummary
             $min = $start->copy()->subDays(2)->toDateTimeString();
             $max = $end->copy()->addDays(3)->toDateTimeString();
             $slice = array_values(array_filter($punches, fn ($p) => $p >= $min && $p <= $max));
-            $days += $service->build($slice, $shiftFor, $start, $end, $marked);
+            $days += $service->build($slice, $shiftFor, $start, $end, $marked, $manual);
         }
 
         return $days;

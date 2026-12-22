@@ -7,14 +7,15 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DutyAssignController extends Controller
 {
     public function __construct()
     {
         $this->middleware('permission:read timetable|write timetable|create timetable', ['only' => ['index', 'report']]);
-        $this->middleware('permission:create timetable', ['only' => ['store']]);
-        $this->middleware('permission:write timetable', ['only' => ['shift', 'destroy']]);
+        $this->middleware('permission:create timetable', ['only' => ['store', 'nightOffStore']]);
+        $this->middleware('permission:write timetable', ['only' => ['shift', 'destroy', 'nightOffDestroy']]);
     }
 
     public function index()
@@ -27,7 +28,13 @@ class DutyAssignController extends Controller
             ->select('d.*', 'e.employee_code', 'e.employee_name', 'w.name as shift_name', 'w.start_time', 'w.end_time')
             ->orderByDesc('d.from_date')->limit(300)->get();
 
-        return view('pages.hradmin.duty_assign.index', compact('shifts', 'employees', 'assigns'));
+        // table na thakle null: page e SQL run korar kotha bolbe
+        $nightOffs = Schema::hasTable('night_offs') ? DB::table('night_offs as n')
+            ->join('employees as e', 'e.id', '=', 'n.employee_id')
+            ->select('n.*', 'e.employee_code', 'e.employee_name')
+            ->orderByDesc('n.date')->limit(300)->get() : null;
+
+        return view('pages.hradmin.duty_assign.index', compact('shifts', 'employees', 'assigns', 'nightOffs'));
     }
 
     public function shift(Request $request, $id)
@@ -81,6 +88,44 @@ class DutyAssignController extends Controller
         DB::table('duty_assigns')->where('id', $id)->delete();
 
         return back()->with(['message' => 'Duty removed.', 'alert-type' => 'success']);
+    }
+
+    public function nightOffStore(Request $request)
+    {
+        if (!Schema::hasTable('night_offs')) {
+            return back()->withErrors('Run database/sql/night_off.sql first.');
+        }
+        $data = $request->validate([
+            'employee_ids' => 'required|array',
+            'employee_ids.*' => 'integer|exists:employees,id',
+            'off_from' => 'required|date',
+            'off_to' => 'required|date|after_or_equal:off_from',
+            'is_off' => 'required|boolean',
+        ]);
+        $from = Carbon::parse($data['off_from'])->startOfDay();
+        $to = Carbon::parse($data['off_to'])->startOfDay();
+        if ($from->diffInDays($to) > 30) {
+            return back()->withInput()->withErrors('Night Off can be set for at most 31 days at a time.');
+        }
+
+        // ager set thakle notun ta boshbe
+        for ($day = $from->copy(); $day->lte($to); $day->addDay()) {
+            foreach (array_unique($data['employee_ids']) as $employeeId) {
+                DB::table('night_offs')->updateOrInsert(
+                    ['employee_id' => $employeeId, 'date' => $day->toDateString()],
+                    ['is_off' => (bool) $data['is_off'], 'created_by' => Auth::user()->name, 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
+        }
+
+        return back()->with(['message' => 'Night Off saved.', 'alert-type' => 'success']);
+    }
+
+    public function nightOffDestroy($id)
+    {
+        DB::table('night_offs')->where('id', $id)->delete();
+
+        return back()->with(['message' => 'Removed. This date is automatic again.', 'alert-type' => 'success']);
     }
 
     public function report(Request $request)

@@ -21,6 +21,8 @@ class ShiftAttendance
         return DB::table('employees')->whereNotNull('work_time_id')->pluck('id')
             ->merge(DB::table('duty_assigns')->where('from_date', '<=', $to->toDateString())
                 ->where('to_date', '>=', $from->copy()->subDay()->toDateString())->pluck('employee_id'))
+            ->merge(Schema::hasTable('night_offs') ? DB::table('night_offs')
+                ->whereBetween('date', [$from->toDateString(), $to->toDateString()])->pluck('employee_id') : [])
             ->map(fn ($id) => (int) $id)->unique()->values()->all();
     }
 
@@ -88,7 +90,23 @@ class ShiftAttendance
             $assign = $assigns->first(fn ($a) => $a->from_date <= $date && $a->to_date >= $date);
 
             return $shifts->get($assign->work_time_id ?? $defaultId);
-        }, $from, $to, $marked);
+        }, $from, $to, $marked, $this->manual([$employeeId], $from, $to)[$employeeId] ?? []);
+    }
+
+    // Manually set kora Night Off: [employee_id => [date => true (dewa) | false (batil)]]
+    public function manual(array $employeeIds, Carbon $from, Carbon $to): array
+    {
+        if (!Schema::hasTable('night_offs')) {
+            return [];
+        }
+        $result = [];
+        $rows = DB::table('night_offs')->whereIn('employee_id', $employeeIds)
+            ->whereBetween('date', [$from->copy()->subDay()->toDateString(), $to->toDateString()])->get();
+        foreach ($rows as $r) {
+            $result[(int) $r->employee_id][substr($r->date, 0, 10)] = (bool) $r->is_off;
+        }
+
+        return $result;
     }
 
     // Night Off din gulo (weekend, holiday, leave bade). Egulo working day na
@@ -123,8 +141,8 @@ class ShiftAttendance
         return $shift && $shift->end_time <= $shift->start_time;
     }
 
-    // $marked = [date => out_of_office | absences]
-    public function build(array $punches, callable $shiftFor, Carbon $from, Carbon $to, array $marked = []): array
+    // $marked = [date => out_of_office | absences], $manual = [date => bool] (na thakle auto)
+    public function build(array $punches, callable $shiftFor, Carbon $from, Carbon $to, array $marked = [], array $manual = []): array
     {
         $punches = collect($punches)->map(fn ($t) => Carbon::parse($t))->sort()->values();
         $last = null; // ager duty te use howa shesh punch
@@ -169,7 +187,7 @@ class ShiftAttendance
             // Night theke day shift e ferar din "Night Off"
             $night = $this->crossesMidnight($shift);
             $status = $marked[$date] ?? null;
-            $nightOff = $workedNight && !$night && $status !== 'absences';
+            $nightOff = $status !== 'absences' && ($manual[$date] ?? ($workedNight && !$night));
             if ($nightOff) {
                 $late = $early = false;
             }

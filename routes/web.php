@@ -857,6 +857,8 @@ Route::get('finish-good-wise-stock-search/{startDate}/{endDate}/{warehouseId}/{p
         Route::post('duty_assign', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'store'])->name('duty_assign.store');
         Route::post('duty_assign/shift/{id}', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'shift'])->name('duty_assign.shift');
         Route::delete('duty_assign/{id}', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'destroy'])->name('duty_assign.destroy');
+        Route::post('night_off', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'nightOffStore'])->name('night_off.store');
+        Route::delete('night_off/{id}', [\App\Http\Controllers\Hradmin\DutyAssignController::class, 'nightOffDestroy'])->name('night_off.destroy');
         Route::resource('late_time', LateTimeController::class);
         Route::resource('break_time', BreakTimeController::class);
         Route::resource('weekend_day', WeekendDayController::class);
