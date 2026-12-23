@@ -109,7 +109,7 @@ class EmployeeLeaveApproveDeptController extends Controller
         $employeeLeaveEntry->total_days = $request->input('total_leave_days');
         $employeeLeaveEntry->remarks = $request->input('remarks');
         $employeeLeaveEntry->department_status = $request->input('department_status');
-        $employeeLeaveEntry->final_status = $request->input('department_status');
+        // final_status shudhu shesh dhap (Management) boshay; tar agey leave kata hobe na
         $employeeLeaveEntry->save();
         return redirect()->route('employee_leave_approve_dept.index')->with([
                     'message' => 'successfully updated !',

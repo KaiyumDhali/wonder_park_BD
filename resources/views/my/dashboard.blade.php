@@ -13,7 +13,7 @@
             </div>
         </div>
     </div>
-    <h4 class="fw-bold mb-4">This month</h4>
+    <h4 class="fw-bold mb-4">This month <span class="text-muted fs-7 fw-normal">({{ now()->startOfMonth()->format('d M') }} - {{ now()->format('d M') }})</span></h4>
     @include('my._summary')
     <div class="card card-flush">
         <div class="card-header"><h3 class="card-title fw-bold">Leave balance</h3><div class="card-toolbar"><a href="{{ route('my.leaves') }}" class="btn btn-sm btn-primary">Apply leave</a></div></div>

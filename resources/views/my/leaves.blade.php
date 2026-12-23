@@ -31,8 +31,9 @@
 @php
     $state = \App\Http\Controllers\Employee\MyController::state($e);
     $color = ['Approved' => 'success', 'Rejected' => 'danger'][$state] ?? 'warning';
+    $waiting = !$e->department_status ? 'Department' : (!$e->hr_status ? 'HR' : 'Management');
 @endphp
-<tr><td class="fw-semibold">{{ $e->leave_type }}</td><td>{{ $e->leave_start_date ?? '-' }}</td><td>{{ $e->leave_end_date ?? '-' }}</td><td>{{ $e->total_days }}</td><td>{{ $names[$e->alternative_employee_id] ?? '-' }}</td><td><span class="badge badge-light-{{ $color }}">{{ $state }}</span></td>
+<tr><td class="fw-semibold">{{ $e->leave_type }}</td><td>{{ $e->leave_start_date ?? '-' }}</td><td>{{ $e->leave_end_date ?? '-' }}</td><td>{{ $e->total_days }}</td><td>{{ $names[$e->alternative_employee_id] ?? '-' }}</td><td><span class="badge badge-light-{{ $color }}">{{ $state }}</span>@if ($state === 'Pending')<div class="text-muted fs-8">Waiting for {{ $waiting }}</div>@endif</td>
 <td class="text-end">@if ($state === 'Pending' && !$e->department_status && !$e->hr_status && !$e->management_status)
 <form method="POST" action="{{ route('my.leaves.cancel', $e->id) }}">@csrf @method('DELETE')<button class="btn btn-sm btn-light-danger">Cancel</button></form>
 @endif</td></tr>
