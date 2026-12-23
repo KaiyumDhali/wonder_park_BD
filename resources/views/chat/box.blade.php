@@ -54,6 +54,13 @@ let conversationId = {{ $conversation->id }};
 let myId = {{ auth()->id() }};
 let otherUserId = {{ $user->id }};
 
+// message e HTML/script thakle text hisebe dekhabe
+function escapeHtml(value){
+    const div = document.createElement('div');
+    div.textContent = value ?? '';
+    return div.innerHTML;
+}
+
 /* =========================
    SCROLL
 ========================= */
@@ -164,7 +171,7 @@ function loadMessages() {
                             max-width:60%;
                             word-wrap:break-word;
                         ">
-                            ${msg.message}
+                            ${escapeHtml(msg.message)}
                             ${tick}
                         </div>
                     </div>

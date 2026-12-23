@@ -1,6 +1,5 @@
-{{-- User ar employee duijoner ekoi header. Employee er je jinish e right nai (chat, task, requisition) seta dekhabe na --}}
+{{-- User ar employee duijoner ekoi header. Employee er je jinish e right nai (task, requisition) seta dekhabe na --}}
 @php($isEmployee = auth()->user()?->getRoleNames()->all() === ['employee'])
-@unless($isEmployee)
 <!--begin::Messenger Icon (Direct link, no dropdown)-->
 <a href="{{ url('/chat/users') }}"
    class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px position-relative me-2">
@@ -17,7 +16,6 @@
 
 </a>
 <!--end::Messenger Icon-->
-@endunless
 
 <!--begin::Notification Icon (Dropdown - শুধু Requisitions)-->
 <div class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px position-relative"
@@ -99,7 +97,6 @@ function updateNotificationBadge()
 </script>
 @endpush
 
-@unless($isEmployee)
 @push('scripts')
 <script>
 function chatNotifications()
@@ -138,6 +135,14 @@ function chatNotifications()
     });
 }
 
+chatNotifications();
+setInterval(chatNotifications, 3000);
+</script>
+@endpush
+
+@unless($isEmployee)
+@push('scripts')
+<script>
 function requisitionsNotifications()
 {
     $.ajax({
@@ -250,12 +255,10 @@ updateNotificationBadge();
     });
 }
 
-chatNotifications();
 requisitionsNotifications();
 
 setInterval(function(){
 
-    chatNotifications();
     requisitionsNotifications();
 
 },3000);

@@ -78,6 +78,13 @@ class ChatController extends Controller
         })->values();
     }
 
+    // nijer conversation chhara onno karo message dekha ba pathano jabe na
+    private function authorizeConversation($conversationId): void
+    {
+        abort_unless(Conversation::whereKey($conversationId)
+            ->whereHas('users', fn ($q) => $q->where('user_id', auth()->id()))->exists(), 403);
+    }
+
     // user list (blade view)
     public function users()
     {
@@ -90,6 +97,9 @@ class ChatController extends Controller
     public function openChat($userId)
     {
         $authId = auth()->id();
+
+        abort_if($userId == $authId, 404);
+        User::findOrFail($userId);
 
         $conversation = Conversation::whereHas('users', function ($q) use ($authId) {
                 $q->where('user_id', $authId);
@@ -124,6 +134,9 @@ class ChatController extends Controller
     // send message
     public function sendMessage(Request $request)
     {
+        $request->validate(['conversation_id' => 'required|integer', 'message' => 'required|string|max:5000']);
+        $this->authorizeConversation($request->conversation_id);
+
         $msg = Message::create([
             'conversation_id' => $request->conversation_id,
             'sender_id' => auth()->id(),
@@ -137,6 +150,8 @@ class ChatController extends Controller
     // load messages (AJAX)
     public function loadMessages($conversationId)
     {
+        $this->authorizeConversation($conversationId);
+
         return Message::with('sender')
             ->where('conversation_id', $conversationId)
             ->orderBy('id', 'asc')
@@ -145,6 +160,8 @@ class ChatController extends Controller
 
     public function markSeen($conversationId)
     {
+        $this->authorizeConversation($conversationId);
+
         Message::where('conversation_id', $conversationId)
             ->where('sender_id', '!=', auth()->id())
             ->whereNull('read_at')
@@ -196,7 +213,9 @@ class ChatController extends Controller
 
     public function typing(Request $request)
     {
-        $key = "typing_{$request->conversation_id}_{$request->user_id}";
+        $this->authorizeConversation($request->conversation_id);
+
+        $key = "typing_{$request->conversation_id}_" . auth()->id();
 
         Cache::put($key, true, now()->addSeconds(3));
 
@@ -205,6 +224,8 @@ class ChatController extends Controller
 
     public function typingStatus($conversationId, $userId)
     {
+        $this->authorizeConversation($conversationId);
+
         $key = "typing_{$conversationId}_{$userId}";
 
         return response()->json([

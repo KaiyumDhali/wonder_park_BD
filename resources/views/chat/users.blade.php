@@ -51,7 +51,7 @@ function initChatUsersList($) {
 
                 let messagesHtml = '';
                 $.each(user.unseen_messages, function(i, m) {
-                    messagesHtml += `<div style="margin-bottom:5px;">${m.message}</div>`;
+                    messagesHtml += `<div style="margin-bottom:5px;">${$('<div>').text(m.message).html()}</div>`;
                 });
 
                 unseenHtml = `
@@ -104,13 +104,13 @@ function initChatUsersList($) {
                             margin-right:10px;
                             flex-shrink:0;
                         ">
-                            ${user.avatar_letter}
+                            ${$('<div>').text(user.avatar_letter).html()}
                         </div>
 
                         <div style="flex:1; position:relative;">
 
                             <div style="font-weight:600;">
-                                ${user.name}
+                                ${$('<div>').text(user.name).html()}
                                 ${unreadDot}
                             </div>
 
@@ -122,7 +122,7 @@ function initChatUsersList($) {
                                 text-overflow:ellipsis;
                                 white-space:nowrap;
                             ">
-                                ${user.last_message}
+                                ${$('<div>').text(user.last_message).html()}
                             </small>
 
                             ${unseenHtml}
