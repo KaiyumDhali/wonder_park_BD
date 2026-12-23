@@ -38,7 +38,11 @@ class AnnouncementNotificationController extends Controller
         DB::table('announcement_details')->where('announcement_id', $id)
             ->where('employee_id', $this->employeeId())->update(['status' => 2]);
 
-        return view('pages.hradmin.announcement.notice', compact('announcement'));
+        $path = $announcement->file_path;
+        $hasFile = $path && Storage::exists($path);
+        $preview = $hasFile ? $this->previewType($path) : null;
+
+        return view('pages.hradmin.announcement.notice', compact('announcement', 'hasFile', 'preview'));
     }
 
     public function file($id)
@@ -46,7 +50,24 @@ class AnnouncementNotificationController extends Controller
         $path = $this->find($id)->file_path;
         abort_unless($path && Storage::exists($path), 404);
 
+        // ?view=1 hole page er moddhe dekhabe, na hole download
+        if (request()->boolean('view') && $this->previewType($path)) {
+            return Storage::response($path, basename($path), ['X-Content-Type-Options' => 'nosniff']);
+        }
+
         return Storage::download($path);
+    }
+
+    // Shudhu PDF ar chobi browser e khola nirapod. Baki file download hobe
+    private function previewType(string $path): ?string
+    {
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        if ($ext === 'pdf') {
+            return 'pdf';
+        }
+
+        return in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']) ? 'image' : null;
     }
 
     private function find($id)
