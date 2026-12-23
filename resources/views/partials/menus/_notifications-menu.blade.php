@@ -39,6 +39,12 @@
 
     </div>
 
+    <!-- ANNOUNCEMENT / NOTICE -->
+    <div class="border-bottom">
+        <div class="fw-bold px-8 pt-4">Notice</div>
+        <div class="scroll-y mh-250px px-8" id="announcement_notifications_list"></div>
+    </div>
+
     <div class="tab-content">
 
     <!-- TASK NOTIFICATIONS -->
@@ -71,11 +77,12 @@
 <script>
 function updateNotificationBadge()
 {
-    let total = (window.taskNotificationCount || 0) + (window.requisitionNotificationCount || 0);
+    let total = (window.taskNotificationCount || 0) + (window.requisitionNotificationCount || 0)
+        + (window.announcementNotificationCount || 0);
 
     if (total > 0) {
         $('#notificationsIcon').html(`
-            <span class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle">
+            <span class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle ${window.announcementNotificationCount ? 'animation-blink' : ''}">
                 ${total}
             </span>
         `);
@@ -83,6 +90,41 @@ function updateNotificationBadge()
         $('#notificationsIcon').html('');
     }
 }
+function announcementNotifications()
+{
+    $.getJSON("{{ route('announcement_notifications') }}", function (data) {
+        let list = $('#announcement_notifications_list').empty();
+
+        $.each(data.items, function (key, item) {
+            let link = $('<a class="d-flex flex-stack py-3"></a>').attr('href', item.url);
+            let text = $('<div class="me-2"></div>');
+            $('<div class="fs-6 text-gray-800"></div>').toggleClass('fw-bold', item.new).text(item.title).appendTo(text);
+            $('<div class="text-gray-500 fs-7"></div>').text(item.date).appendTo(text);
+            link.append(text);
+            if (item.new) {
+                link.append('<span class="badge badge-danger">New</span>');
+            }
+            list.append(link);
+        });
+
+        if (!data.items.length) {
+            list.html('<div class="text-center text-muted py-5">No Notice</div>');
+        }
+
+        // Notun notice asle ekbar popup
+        let before = window.announcementNotificationCount;
+        if (data.unread > 0 && (before === undefined || data.unread > before) && window.toastr) {
+            toastr.info('You have ' + data.unread + ' new notice', 'New Notice');
+        }
+
+        window.announcementNotificationCount = data.unread;
+        updateNotificationBadge();
+    });
+}
+
+announcementNotifications();
+setInterval(announcementNotifications, 30000);
+
 function chatNotifications()
 {
     $.ajax({
