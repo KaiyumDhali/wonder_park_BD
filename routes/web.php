@@ -365,6 +365,7 @@ Route::get('work-orders/{workOrder}/pdf',
         Route::post('profile', 'updateProfile')->name('profile.update');
         Route::post('password', 'updatePassword')->name('password');
         Route::get('attendance', 'attendance')->name('attendance');
+        Route::get('attendance-summary', 'attendanceSummary')->name('attendance_summary');
         Route::get('payslips', 'payslips')->name('payslips');
         Route::get('payslips/{id}', 'payslipPdf')->whereNumber('id')->name('payslip');
         Route::get('leaves', 'leaves')->name('leaves');

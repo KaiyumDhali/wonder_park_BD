@@ -158,6 +158,12 @@
                     </a>
                 </div>
                 <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('my.attendance_summary') ? 'active' : '' }}" href="{{ route('my.attendance_summary') }}">
+                        <i class="bi bi-bar-chart-line fs-2"></i>
+                        <span class="menu-title ms-4">Attendance Summary</span>
+                    </a>
+                </div>
+                <div class="menu-item">
                     <a class="menu-link {{ request()->routeIs('my.leaves') ? 'active' : '' }}" href="{{ route('my.leaves') }}">
                         <i class="bi bi-calendar-plus fs-2"></i>
                         <span class="menu-title ms-4">Leave</span>

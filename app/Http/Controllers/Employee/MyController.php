@@ -13,6 +13,8 @@ use App\Models\EmployeeLedger;
 use App\Models\Loan;
 use App\Models\MonthlySalary;
 use App\Services\AlternativeEmployee;
+use App\Services\AttendanceSummary;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -94,6 +96,37 @@ class MyController extends Controller
         $rows = $this->attendanceRows($this->me(), Carbon::createFromFormat('Y-m-d', $month . '-01')->startOfDay());
 
         return view('my.attendance', ['rows' => $rows, 'month' => $month, 'summary' => $this->summary($rows)]);
+    }
+
+    // Admin-er Attendance Summary (Monthly/Yearly), shudhu nijer data
+    public function attendanceSummary(Request $request)
+    {
+        $employee = $this->me();
+        $input = $request->validate([
+            'type'  => 'nullable|in:monthly,yearly',
+            'month' => 'nullable|date_format:Y-m',
+            'year'  => 'nullable|integer|min:2000|max:2100',
+        ]);
+        $type = $input['type'] ?? 'monthly';
+        $month = $input['month'] ?? date('Y-m');
+        $year = (int) ($input['year'] ?? date('Y'));
+
+        $from = $type === 'yearly' ? Carbon::create($year, 1, 1) : Carbon::createFromFormat('Y-m-d', $month . '-01')->startOfDay();
+        $to = $type === 'yearly' ? $from->copy()->endOfYear()->startOfDay() : $from->copy()->endOfMonth()->startOfDay();
+        $rows = (new AttendanceSummary())->report($from, $to, (int) $employee->id);
+        // ekjon-er report-e rank-er mane nei
+        if ($rows) {
+            $rows[0]['rank'] = null;
+        }
+        $period = $type === 'yearly' ? "Year $year" : $from->format('F Y');
+        $to = $to->min(Carbon::today());
+
+        if ($request->boolean('pdf')) {
+            return Pdf::loadView('pages.pdf.attendance_summary_report_pdf', compact('rows', 'type', 'year', 'from', 'to', 'period'))
+                ->setPaper('a4', 'landscape')->stream('my-attendance-summary.pdf');
+        }
+
+        return view('my.attendance_summary', ['row' => $rows[0] ?? null] + compact('type', 'month', 'year', 'period'));
     }
 
     // Admin report-er eki hisab (shift shoho)
