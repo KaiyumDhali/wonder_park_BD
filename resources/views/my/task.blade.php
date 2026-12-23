@@ -9,6 +9,13 @@
                     <tr><th>Priority</th><td>{{ ucfirst($task->priority) }}</td></tr>
                     <tr><th>Start date</th><td>{{ $task->issue_date?->format('d M Y') }}</td></tr>
                     <tr><th>Last date</th><td>{{ $task->end_date?->format('d M Y') }}</td></tr>
+                    <tr><th>Budget</th><td>৳ {{ number_format($task->budget, 2) }}</td></tr>
+                    <tr><th>Spent</th><td>৳ {{ number_format($task->actual_cost, 2) }}</td></tr>
+                    @if ($task->actual_cost > $task->budget)
+                        <tr><th>Over budget</th><td class="text-danger fw-bold">৳ {{ number_format($task->actual_cost - $task->budget, 2) }}</td></tr>
+                    @else
+                        <tr><th>Remaining</th><td>৳ {{ number_format($task->budget - $task->actual_cost, 2) }}</td></tr>
+                    @endif
                     <tr><th>Assigned to</th><td>{{ $task->users->pluck('name')->join(', ') ?: '-' }}</td></tr>
                     <tr><th>Created by</th><td>{{ $task->creator?->name ?? '-' }}</td></tr>
                     @if ($task->remarks)
