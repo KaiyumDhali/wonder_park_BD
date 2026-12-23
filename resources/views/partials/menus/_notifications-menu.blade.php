@@ -53,13 +53,11 @@
     <!-- TASK NOTIFICATIONS -->
     <div class="tab-pane fade show active" id="task_notifications_tab">
         <div class="scroll-y mh-325px my-5 px-8" id="task_notifications_list"></div>
-        @unless($isEmployee)
         <div class="py-3 text-center border-top">
-            <a href="{{ route('tasks.index') }}" class="btn btn-color-gray-600 btn-active-color-primary">
+            <a href="{{ $isEmployee ? route('my.tasks') : route('tasks.index') }}" class="btn btn-color-gray-600 btn-active-color-primary">
                 View All
             </a>
         </div>
-        @endunless
     </div>
 
     @unless($isEmployee)
@@ -177,8 +175,8 @@ function taskNotifications()
                 let color = colorMap[d.action] ?? 'primary';
 
                 $('#task_notifications_list').append(`
-                    <div class="d-flex flex-stack py-4 task-notification-item" 
-                         data-id="${item.id}" style="cursor:pointer;">
+                    <div class="d-flex flex-stack py-4 task-notification-item"
+                         data-id="${item.id}" data-task="${parseInt(d.task_id) || ''}" style="cursor:pointer;">
 
                         <div class="d-flex align-items-center">
                             <div class="symbol symbol-35px me-4">
@@ -219,10 +217,16 @@ function taskNotifications()
 // ✅ click করলে notification read মার্ক হবে
 $(document).on('click', '.task-notification-item', function () {
     let id = $(this).data('id');
-    $.post(`/task-notifications/${id}/read`, {
+    let task = $(this).data('task');
+    $.post(`{{ url('task-notifications') }}/${id}/read`, {
         _token: "{{ csrf_token() }}"
-    }, function () {
-        taskNotifications(); // refresh list
+    }).always(function () {
+        // read mark kore task er details e niye jabe
+        if (task) {
+            window.location.href = `{{ url('my/tasks') }}/${task}`;
+        } else {
+            taskNotifications();
+        }
     });
 });
 

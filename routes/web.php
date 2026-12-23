@@ -374,6 +374,9 @@ Route::get('work-orders/{workOrder}/pdf',
         Route::delete('leaves/{id}', 'cancelLeave')->whereNumber('id')->name('leaves.cancel');
         Route::get('ledger', 'ledger')->name('ledger');
 
+        Route::get('tasks', [\App\Http\Controllers\MyTaskController::class, 'index'])->name('tasks');
+        Route::get('tasks/{id}', [\App\Http\Controllers\MyTaskController::class, 'show'])->whereNumber('id')->name('tasks.show');
+
         // Notice (header notification)
         Route::get('notices', [\App\Http\Controllers\AnnouncementNotificationController::class, 'index'])->name('notices');
         Route::get('notices/{id}', [\App\Http\Controllers\AnnouncementNotificationController::class, 'show'])->whereNumber('id')->name('notices.show');
