@@ -25,6 +25,11 @@ class RoleModal extends Component
     protected $listeners = ['modal.show.role_name' => 'mountRole'];
 
     // This function is called when the component receives the `modal.show.role_name` event.
+    public function boot()
+    {
+        abort_unless(auth()->user()?->hasAnyRole(['administrator', 'developer', 'Admin']), 403);
+    }
+
     public function mountRole($role_name = '')
     {
         if (empty($role_name)) {

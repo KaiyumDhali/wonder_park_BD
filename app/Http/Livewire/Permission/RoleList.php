@@ -12,6 +12,11 @@ class RoleList extends Component
 
     protected $listeners = ['success' => 'updateRoleList'];
 
+    public function boot()
+    {
+        abort_unless(auth()->user()?->hasAnyRole(['administrator', 'developer', 'Admin']), 403);
+    }
+
     public function render()
     {
         $this->roles = Role::with('permissions')->get();

@@ -108,8 +108,12 @@ class AttendanceController extends Controller {
     // employee deshboard current month
     public function singleEmployeeAttendanceSearch($employeeId)
     {
-        $startDate = date('Y-m-01');
-        $endDate = date('Y-m-d');
+        return response()->json($this->attendanceRows((int) $employeeId, date('Y-m-01'), date('Y-m-d')));
+    }
+
+    // Admin chart ar employee-r nijer page eki hisab use kore
+    public function attendanceRows(int $employeeId, string $startDate, string $endDate)
+    {
         // $employeeId = $employeeId;
         // $startDate = '2023-09-01';
         // $endDate = '2023-09-30';
@@ -162,8 +166,8 @@ class AttendanceController extends Controller {
             ->orderby('_date', 'desc')
             ->get();
 
-        (new ShiftAttendance())->overlay($result, fn () => (int) $employeeId, Carbon::parse($startDate), Carbon::parse($endDate), 'H:i:s');
-        return response()->json($result);
+        (new ShiftAttendance())->overlay($result, fn () => $employeeId, Carbon::parse($startDate), Carbon::parse($endDate), 'H:i:s');
+        return $result;
     }
 
     // employee deshboard left menu Attendance report

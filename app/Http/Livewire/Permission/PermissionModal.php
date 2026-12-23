@@ -21,6 +21,11 @@ class PermissionModal extends Component
         'delete_permission' => 'delete'
     ];
 
+    public function boot()
+    {
+        abort_unless(auth()->user()?->hasAnyRole(['administrator', 'developer', 'Admin']), 403);
+    }
+
     public function render()
     {
         return view('livewire.permission.permission-modal');

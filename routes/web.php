@@ -358,7 +358,29 @@ Route::get('work-orders/{workOrder}/pdf',
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // Route::get('/ceo/notifications', [CEOController::class, 'getNotifications'])->name('ceo.notifications');
 
-    Route::name('user-management.')->group(function () {
+    // Employee-r nijer page
+    Route::prefix('my')->name('my.')->controller(\App\Http\Controllers\Employee\MyController::class)->group(function () {
+        Route::get('/', 'dashboard')->name('dashboard');
+        Route::get('profile', 'profile')->name('profile');
+        Route::post('profile', 'updateProfile')->name('profile.update');
+        Route::post('password', 'updatePassword')->name('password');
+        Route::get('attendance', 'attendance')->name('attendance');
+        Route::get('payslips', 'payslips')->name('payslips');
+        Route::get('payslips/{id}', 'payslipPdf')->whereNumber('id')->name('payslip');
+        Route::get('leaves', 'leaves')->name('leaves');
+        Route::post('leaves', 'applyLeave')->name('leaves.store');
+        Route::delete('leaves/{id}', 'cancelLeave')->whereNumber('id')->name('leaves.cancel');
+        Route::get('ledger', 'ledger')->name('ledger');
+    });
+
+    // Employee login link
+    Route::middleware('role:administrator|developer|Admin')->controller(\App\Http\Controllers\Employee\EmployeeLoginController::class)->group(function () {
+        Route::get('employee-logins', 'index')->name('employee_logins.index');
+        Route::post('employee-logins/{employee}', 'store')->name('employee_logins.store');
+        Route::delete('employee-logins/{employee}', 'destroy')->name('employee_logins.destroy');
+    });
+
+    Route::middleware('role:administrator|developer|Admin')->name('user-management.')->group(function () {
         Route::resource('/user-management/users', UserManagementController::class);
         Route::resource('/user-management/roles', RoleManagementController::class);
         Route::resource('/user-management/permissions', PermissionManagementController::class);
