@@ -45,7 +45,13 @@ class AnnouncementController extends Controller {
         $announcementdata = DB::table('announcements as t1')
                         ->join('announcement_details as t2', 't1.id', '=', 't2.announcement_id')
                         ->where('t2.employee_id', $id)
-                        ->whereBetween('t1.start_date', [$startdate, $currentdate])
+                        ->where('t1.start_date', '<=', $currentdate)
+                        ->where(function ($q) use ($startdate, $currentdate) {
+                            $q->where('t1.end_date', '>=', $currentdate)
+                                    ->orWhere(function ($q) use ($startdate) {
+                                        $q->whereNull('t1.end_date')->where('t1.start_date', '>=', $startdate);
+                                    });
+                        })
                         ->select('t1.*') // You may want to specify the columns you need instead of using '*'
                         ->orderBy('t1.id', 'desc')->get();
         
@@ -106,12 +112,14 @@ class AnnouncementController extends Controller {
 
         $validator = Validator::make($request->all(), [
                     'title' => 'required',
-                    'start_date' => 'required|max:100',
+                    'start_date' => 'required|date',
+                    'end_date' => 'nullable|date|after_or_equal:start_date',
                     'branch_id' => 'required',
                     'file_path' => 'nullable|file|mimes:pdf|max:5000',
                         ],
                         [
                             'branch_id.required' => 'Company Not Select',
+                            'end_date.after_or_equal' => 'Visible To date cannot be before Visible From date',
                         ]
         );
 
@@ -137,6 +145,7 @@ class AnnouncementController extends Controller {
 
             $announcement->title = strip_tags($request->input('title'));
             $announcement->start_date = $request->input('start_date');
+            $announcement->end_date = $request->input('end_date');
             $announcement->description = strip_tags($request->input('description'));
             $announcement->created_by = $created_by;
 

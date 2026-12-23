@@ -143,12 +143,24 @@
                                     <div class="col-md-4" col-12>
                                         <div class="row">
                                             <div class="form-group col-md-4 pt-9">
-                                                <h5 class="text-gray-800">{{ __('Notice visible Date:') }}</h5>
+                                                <h5 class="text-gray-800">{{ __('Visible From:') }}</h5>
                                             </div>
                                             <div class="form-group col-md-8 pt-7">
                                                 <input type="date" name="start_date"
                                                        class="form-control form-control-sm mb-2"
-                                                       placeholder="Employee Name" value="" required>
+                                                       value="{{ old('start_date') }}" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 col-12">
+                                        <div class="row">
+                                            <div class="form-group col-md-4 pt-9 text-end">
+                                                <h5 class="text-gray-800">{{ __('Visible To:') }}</h5>
+                                            </div>
+                                            <div class="form-group col-md-8 pt-7">
+                                                <input type="date" name="end_date" class="form-control form-control-sm mb-2"
+                                                       value="{{ old('end_date') }}">
+                                                <div class="text-muted fs-8">Last day it is visible. Blank = 30 days.</div>
                                             </div>
                                         </div>
                                     </div>

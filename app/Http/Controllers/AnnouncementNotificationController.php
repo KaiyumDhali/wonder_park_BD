@@ -15,9 +15,8 @@ class AnnouncementNotificationController extends Controller
     public function index()
     {
         $items = $this->mine()
-            ->where('a.start_date', '>=', Carbon::today()->subDays(30)->toDateString())
             ->orderByDesc('a.id')
-            ->get(['a.id', 'a.title', 'a.start_date', 'd.status'])
+            ->get(['a.id', 'a.title', 'a.start_date', 'a.end_date', 'd.status'])
             ->unique('id')->values();
 
         return response()->json([
@@ -25,7 +24,8 @@ class AnnouncementNotificationController extends Controller
             'items' => $items->take(20)->map(fn ($a) => [
                 'id' => $a->id,
                 'title' => $a->title,
-                'date' => Carbon::parse($a->start_date)->format('d M Y'),
+                'date' => Carbon::parse($a->start_date)->format('d M Y')
+                    . ($a->end_date && $a->end_date !== $a->start_date ? ' - ' . Carbon::parse($a->end_date)->format('d M Y') : ''),
                 'new' => $a->status != 2,
                 'url' => route('my.notices.show', $a->id),
             ])->values(),
@@ -78,12 +78,22 @@ class AnnouncementNotificationController extends Controller
         return $announcement;
     }
 
+    // Visible From theke Visible To porjonto. To date na thakle 30 din
     private function mine()
     {
+        $today = Carbon::today()->toDateString();
+
         return DB::table('announcements as a')
             ->join('announcement_details as d', 'd.announcement_id', '=', 'a.id')
             ->where('d.employee_id', $this->employeeId())
-            ->where('a.start_date', '<=', Carbon::today()->toDateString());
+            ->where('a.start_date', '<=', $today)
+            ->where(function ($q) use ($today) {
+                $q->where('a.end_date', '>=', $today)
+                    ->orWhere(function ($q) {
+                        $q->whereNull('a.end_date')
+                            ->where('a.start_date', '>=', Carbon::today()->subDays(30)->toDateString());
+                    });
+            });
     }
 
     // Login user er sathe employee link: employees.user_id

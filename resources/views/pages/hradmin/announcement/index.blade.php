@@ -105,8 +105,8 @@
                             <tr class="text-start fs-7 text-uppercase gs-0">
                                 <th class="min-w-50px">SL</th>
                                 <th class="min-w-50px">Title</th>
-                                <th class="min-w-100px">Notice visible Start Date</th>
-                                {{-- <th class="min-w-100px">Notice visible End Date</th> --}}
+                                <th class="min-w-100px">Visible From</th>
+                                <th class="min-w-100px">Visible To</th>
                                 <th class="min-w-100px">Description</th>
                                 @can('write announcement')
                                     <th class="min-w-100px">Action</th>
@@ -129,9 +129,9 @@
                                     <td>
                                         {{ $announcement->start_date }}
                                     </td>
-                                    {{-- <td>
-                                        {{ $announcement->end_date }}
-                                                                </td> --}}
+                                    <td>
+                                        {{ $announcement->end_date ?? '30 days' }}
+                                    </td>
                                     <td>
                                         {{ $announcement->description }}
                                     </td>
