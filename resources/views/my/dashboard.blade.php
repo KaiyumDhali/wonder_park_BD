@@ -1,10 +1,22 @@
-@extends('my.layout')
-@section('title', 'Dashboard')
-@section('content')
-<h3>{{ $employee->employee_name }} ({{ $employee->employee_code }})</h3>
-<p>Today: In {{ $today->InTime ?? '-' }}, Out {{ $today->OutTime ?? '-' }}</p>
-<h5>This month</h5>
-<p>@foreach ($summary as $label => $count)<span class="badge badge-light-primary fs-6 me-2">{{ $label }}: {{ $count }}</span>@endforeach</p>
-<h5>Leave left</h5>
-<p>@forelse ($balances as $type => $b)<span class="badge badge-light-success fs-6 me-2">{{ $type }}: {{ $b['left'] }}</span>@empty Leave setting nei. @endforelse</p>
-@endsection
+@section('title', 'My Dashboard')
+<x-default-layout>
+    @include('my._alerts')
+    <div class="card card-flush mb-5">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-5 p-7">
+            <div>
+                <h2 class="fw-bold mb-1">Welcome, {{ $employee->employee_name }}</h2>
+                <div class="text-muted">ID {{ $employee->employee_code }} &middot; {{ now()->format('l, d M Y') }}</div>
+            </div>
+            <div class="d-flex gap-4">
+                <div class="border border-dashed border-gray-300 rounded px-6 py-3 text-center"><div class="text-muted fs-7">Check in</div><div class="fs-3 fw-bold">{{ $today->InTime ?? '-' }}</div></div>
+                <div class="border border-dashed border-gray-300 rounded px-6 py-3 text-center"><div class="text-muted fs-7">Check out</div><div class="fs-3 fw-bold">{{ $today->OutTime ?? '-' }}</div></div>
+            </div>
+        </div>
+    </div>
+    <h4 class="fw-bold mb-4">This month</h4>
+    @include('my._summary')
+    <div class="card card-flush">
+        <div class="card-header"><h3 class="card-title fw-bold">Leave balance</h3><div class="card-toolbar"><a href="{{ route('my.leaves') }}" class="btn btn-sm btn-primary">Apply leave</a></div></div>
+        <div class="card-body pt-0">@include('my._balances')</div>
+    </div>
+</x-default-layout>

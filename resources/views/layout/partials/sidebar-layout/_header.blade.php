@@ -16,7 +16,9 @@
 		<!--end::Mobile logo-->
 		<!--begin::Header wrapper-->
 		<div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1" id="kt_app_header_wrapper">
-			@include(config('settings.KT_THEME_LAYOUT_DIR').'/partials/sidebar-layout/header/_menu/_menu')
+			@if (auth()->user()?->getRoleNames()->all() !== ['employee'])
+@include(config('settings.KT_THEME_LAYOUT_DIR').'/partials/sidebar-layout/header/_menu/_menu')
+@endif
 			@include(config('settings.KT_THEME_LAYOUT_DIR').'/partials/sidebar-layout/header/_navbar')
 		</div>
 		<!--end::Header wrapper-->

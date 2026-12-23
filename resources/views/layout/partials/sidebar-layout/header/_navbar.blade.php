@@ -21,7 +21,9 @@
             id="kt_menu_item_wow">{!! getIcon('message-text-2', 'fs-2') !!}
             <span class="bullet bullet-dot bg-danger h-6px w-6px position-absolute translate-middle top-0 start-50 animation-blink"></span>
         </div> --}}
-        @include('partials/menus/_notifications-menu')
+        @if (auth()->user()?->getRoleNames()->all() !== ['employee'])
+@include('partials/menus/_notifications-menu')
+@endif
         <!--end::Menu wrapper-->
     </div>
     <!--end::Notifications-->

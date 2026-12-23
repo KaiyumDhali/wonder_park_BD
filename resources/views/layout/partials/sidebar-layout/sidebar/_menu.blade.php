@@ -138,85 +138,43 @@
         data-kt-scroll-wrappers="#kt_app_sidebar_menu" data-kt-scroll-offset="5px" data-kt-scroll-save-state="true">
 
         @role('employee')
-            <div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu"
-                data-kt-menu="true" data-kt-menu-expand="true">
-
-                <!--begin:Menu item-->
-                <div class="menu-item menu-accordion {{ request()->routeIs('dashboard') ? 'here show' : '' }}">
-                    <!--begin:Menu link-->
-                    <a class="menu-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                        href="{{ route('dashboard') }}">
+            <div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu" data-kt-menu="true">
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('my.dashboard') ? 'active' : '' }}" href="{{ route('my.dashboard') }}">
                         <i class="bi bi-grid-fill fs-2"></i>
-                        <span class="menu-title ms-4">Dashboards</span>
-                        {{-- <span class="menu-arrow"></span> --}}
+                        <span class="menu-title ms-4">Dashboard</span>
                     </a>
-                    <!--end:Menu link-->
-                    <!--begin:Menu sub-->
-                    <div class="menu-sub menu-sub-accordion">
-                        <!--begin:Menu item-->
-                        <div class="menu-item">
-                            <!--begin:Menu link-->
-
-                            <!--end:Menu link-->
-                        </div>
-                        <!--end:Menu item-->
-                    </div>
-                    <!--end:Menu sub-->
                 </div>
-
-
-                <!--end:Menu item-->
-
-                <!--begin:Menu item-->
                 <div class="menu-item">
-                    <!--begin:Menu link-->
-                    <a class="menu-link {{ request()->routeIs('employee_profile.*') ? 'active' : '' }}"
-                        href="{{ route('employee_profile') }}">
+                    <a class="menu-link {{ request()->routeIs('my.profile') ? 'active' : '' }}" href="{{ route('my.profile') }}">
                         <i class="bi bi-person-bounding-box fs-2"></i>
-                        <span class="menu-title ms-4">Employee Profile</span>
+                        <span class="menu-title ms-4">My Profile</span>
                     </a>
-                    <!--end:Menu link-->
                 </div>
-                <!--end:Menu item-->
-
                 <div class="menu-item">
-                    <!--begin:Menu link-->
-                    <a class="menu-link {{ request()->routeIs('single_employee_all_attendance_search.*') ? 'active' : '' }}"
-                        href="{{ route('single_employee_all_attendance_search') }}">
-                        {{-- <i class="bi bi-window-plus fs-2"></i> --}}
+                    <a class="menu-link {{ request()->routeIs('my.attendance') ? 'active' : '' }}" href="{{ route('my.attendance') }}">
                         <i class="bi bi-card-list fs-2"></i>
-                        <span class="menu-title ms-4">Attendance Report</span>
+                        <span class="menu-title ms-4">Attendance</span>
                     </a>
-                    <!--end:Menu link-->
                 </div>
-
-
-
-                <!--begin:Menu item-->
                 <div class="menu-item">
-                    <!--begin:Menu link-->
-                    <a class="menu-link {{ request()->routeIs('employee_profile_leave_entry.*') ? 'active' : '' }}"
-                        href="{{ route('employee_profile_leave_entry') }}">
-                        <i class="bi bi-window-plus fs-2"></i>
-                        <span class="menu-title ms-4">Employee Leave</span>
+                    <a class="menu-link {{ request()->routeIs('my.leaves') ? 'active' : '' }}" href="{{ route('my.leaves') }}">
+                        <i class="bi bi-calendar-plus fs-2"></i>
+                        <span class="menu-title ms-4">Leave</span>
                     </a>
-                    <!--end:Menu link-->
                 </div>
-                <!--end:Menu item-->
-
-                <!--begin:Menu item-->
                 <div class="menu-item">
-                    <!--begin:Menu link-->
-                    <a class="menu-link {{ request()->routeIs('employee_profile_ledger.*') ? 'active' : '' }}"
-                        href="{{ route('employee_profile_ledger') }}">
+                    <a class="menu-link {{ request()->routeIs('my.payslips') ? 'active' : '' }}" href="{{ route('my.payslips') }}">
+                        <i class="bi bi-receipt fs-2"></i>
+                        <span class="menu-title ms-4">Payslip</span>
+                    </a>
+                </div>
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('my.ledger') ? 'active' : '' }}" href="{{ route('my.ledger') }}">
                         <i class="bi bi-card-checklist fs-2"></i>
-                        <span class="menu-title ms-4">Ledgers Details</span>
+                        <span class="menu-title ms-4">Ledger & Loan</span>
                     </a>
-                    <!--end:Menu link-->
                 </div>
-                <!--end:Menu item-->
-
-
             </div>
         @else
 
@@ -225,6 +183,15 @@
             <div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu"
                 data-kt-menu="true" data-kt-menu-expand="true">
 
+
+                @hasanyrole('administrator|developer|Admin')
+                    <div class="menu-item">
+                        <a class="menu-link {{ request()->routeIs('employee_logins.*') ? 'active' : '' }}" href="{{ route('employee_logins.index') }}">
+                            <i class="bi bi-person-lock fs-2"></i>
+                            <span class="menu-title ms-4">Employee Login</span>
+                        </a>
+                    </div>
+                @endhasanyrole
 
                 <!--begin:Menu Dashboards -->
                 <div class="menu-item menu-accordion {{ request()->routeIs('dashboard') ? 'here show' : '' }}">
