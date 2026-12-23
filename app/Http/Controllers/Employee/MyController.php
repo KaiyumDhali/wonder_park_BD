@@ -12,6 +12,7 @@ use App\Models\EmployeeLeaveSetting;
 use App\Models\EmployeeLedger;
 use App\Models\Loan;
 use App\Models\MonthlySalary;
+use App\Services\AlternativeEmployee;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -132,6 +133,8 @@ class MyController extends Controller
         $employee = $this->me();
 
         return view('my.leaves', [
+            'alternatives' => AlternativeEmployee::options((int) $employee->id),
+            'names'    => Employee::pluck('employee_name', 'id'),
             'balances' => $this->balances($employee, (int) date('Y')),
             'entries'  => EmployeeLeaveEntry::where('employee_id', $employee->id)->orderByDesc('id')->limit(50)->get(),
         ]);
@@ -179,6 +182,7 @@ class MyController extends Controller
             'leave_start_date' => 'required|date_format:Y-m-d',
             'leave_end_date'   => 'required|date_format:Y-m-d|after_or_equal:leave_start_date',
             'reason_for_leave' => 'required|string|max:155',
+            'alternative_employee_id' => 'nullable|integer',
         ]);
         $start = Carbon::parse($data['leave_start_date']);
         $end = Carbon::parse($data['leave_end_date']);
@@ -187,6 +191,10 @@ class MyController extends Controller
             $fail('Dui year-er leave alada kore apply korun.');
         }
         $days = (int) $start->diffInDays($end) + 1;
+
+        if (!AlternativeEmployee::allowed($data['alternative_employee_id'] ?? null, (int) $employee->id, $start->toDateString(), $end->toDateString())) {
+            throw ValidationException::withMessages(['alternative_employee_id' => 'Selected alternative employee is not available on these dates.']);
+        }
 
         DB::transaction(function () use ($employee, $data, $start, $end, $days, $fail) {
             // double submit thekate lock

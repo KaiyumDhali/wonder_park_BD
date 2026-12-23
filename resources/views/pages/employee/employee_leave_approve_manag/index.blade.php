@@ -165,7 +165,7 @@
                                         <div class="d-flex">
                                             <div>
                                                 <a id="leave_id"
-                                                    class="text-gray-700 fs-7  mb-1">{{$employeeDetail->alternativeEmployeeId->employee_name}}</a>
+                                                    class="text-gray-700 fs-7  mb-1">{{$employeeDetail->alternativeEmployeeId?->employee_name}}</a>
                                             </div>
                                         </div>
                                     </td>
@@ -536,7 +536,7 @@ $('#changeBranch').on('change', function() {
                                                     <div >
                                                         <a id = "leave_id" class="text-gray-700 fs-7  mb-1"
                                                            >` +
-                            value.alternative_employee_id.employee_name +
+                            (value.alternative_employee_id?.employee_name || '') +
                             `</a>
                                                     </div>
                                                 </div>
@@ -729,7 +729,7 @@ $('#selectEmployee').on('change', function() {
                                                     <div >
                                                         <a id = "leave_id" class="text-gray-700 fs-7  mb-1"
                                                            >` +
-                            value.alternative_employee_id.employee_name +
+                            (value.alternative_employee_id?.employee_name || '') +
                             `</a>
                                                     </div>
                                                 </div>

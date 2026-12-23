@@ -97,6 +97,13 @@ class EmployeeLeaveApproveDeptController extends Controller
     public function update(Request $request, $id)
     {
         $employeeLeaveEntry = EmployeeLeaveEntry::find($id);
+        if ($request->has('alternative_employee_id')) {
+            $alternative = $request->input('alternative_employee_id');
+            if (!\App\Services\AlternativeEmployee::allowed($alternative, (int) $employeeLeaveEntry->employee_id, $request->input('leave_start_date'), $request->input('leave_end_date'))) {
+                return back()->with(['message' => 'Selected alternative employee is not available on these dates.', 'alert-type' => 'error']);
+            }
+            $employeeLeaveEntry->alternative_employee_id = $alternative ?: null;
+        }
         $employeeLeaveEntry->leave_start_date = $request->input('leave_start_date');
         $employeeLeaveEntry->leave_end_date = $request->input('leave_end_date');
         $employeeLeaveEntry->total_days = $request->input('total_leave_days');

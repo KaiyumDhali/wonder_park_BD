@@ -48,6 +48,13 @@ class EmployeeLeaveApproveHrController extends Controller
     public function update(Request $request, $id)
     {
         $employeeLeaveEntry = EmployeeLeaveEntry::find($id);
+        if ($request->has('alternative_employee_id')) {
+            $alternative = $request->input('alternative_employee_id');
+            if (!\App\Services\AlternativeEmployee::allowed($alternative, (int) $employeeLeaveEntry->employee_id, $employeeLeaveEntry->leave_start_date, $employeeLeaveEntry->leave_end_date)) {
+                return back()->with(['message' => 'Selected alternative employee is not available on these dates.', 'alert-type' => 'error']);
+            }
+            $employeeLeaveEntry->alternative_employee_id = $alternative ?: null;
+        }
         $employeeLeaveEntry->hr_status = $request->input('hr_status');
         $employeeLeaveEntry->save();
         return redirect()->route('employee_leave_approve_hr.index')->with([
