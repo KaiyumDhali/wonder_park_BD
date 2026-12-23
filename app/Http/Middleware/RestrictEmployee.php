@@ -16,7 +16,7 @@ class RestrictEmployee
             return $next($request);
         }
 
-        if ($request->routeIs('my.*', 'logout', 'login', 'password.*', 'verification.*') || $request->is('lang/*', 'chat/*')) {
+        if ($request->routeIs('my.*', 'logout', 'login', 'password.*', 'verification.*', 'task_notifications', 'task_notifications.read') || $request->is('lang/*', 'chat/*')) {
             return $next($request);
         }
 

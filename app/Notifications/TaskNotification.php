@@ -39,6 +39,12 @@ $user = match ($this->action) {
                         . ". Completed by {$user}.",
     ];
 
+    // Jake assign kora holo tar jonno alada lekha
+    if ($this->action === 'approved' && $this->task->users()->whereKey($notifiable->getKey())->exists()) {
+        $messages['approved'] = "A task has been assigned to you: \"{$this->task->title}\". Last date: "
+            . $this->task->end_date->format('d M Y') . '.';
+    }
+
     return [
         'task_id' => $this->task->id,
         'title'   => $this->task->title,

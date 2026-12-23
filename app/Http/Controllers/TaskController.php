@@ -135,7 +135,7 @@ class TaskController extends Controller
         'created_by'  => auth()->id(),
     ]);
 
-    Notification::send(User::administrators()->get(), new TaskNotification($task, 'created'));
+    $this->notify($task, 'created');
     return redirect()
         ->route('tasks.index')
         ->with('success', 'Task তৈরি হয়েছে।');
@@ -179,7 +179,7 @@ class TaskController extends Controller
         'updated_by' => auth()->id(),
     ]);
 
-    Notification::send(User::administrators()->get(), new TaskNotification($task, 'updated'));
+    $this->notify($task, 'updated');
     return redirect()
         ->route('tasks.index')
         ->with('success', 'Task আপডেট হয়েছে।');
@@ -207,10 +207,7 @@ class TaskController extends Controller
     'approved_by' => auth()->id(),
 ]);
 
-Notification::send(
-    User::administrators()->get(),
-    new TaskNotification($task, 'approved')
-);
+$this->notify($task, 'approved');
 
 return back()->with('success', 'Task approve করা হয়েছে এবং user assign করা হয়েছে।');
     }
@@ -259,7 +256,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
         'completed_by'    => auth()->id(),
     ]);
 
-    Notification::send(User::administrators()->get(), new TaskNotification($task, 'completed'));
+    $this->notify($task, 'completed');
     return back()->with('success', 'Task সম্পন্ন হয়েছে।');
 }
 
@@ -362,6 +359,17 @@ return back()->with('success', 'Task approve করা হয়েছে এব
     {
         Task::findOrFail($id)->delete();
         return back()->with('success', 'Task মুছা হয়েছে।');
+    }
+
+    // administrator, task assign kora user ar je task banaise — sobai pabe
+    private function notify(Task $task, string $action): void
+    {
+        $recipients = User::administrators()->get()
+            ->merge($task->users()->get())
+            ->merge(User::whereKey($task->created_by)->get())
+            ->unique('id');
+
+        Notification::send($recipients, new TaskNotification($task, $action));
     }
 
     public function taskNotifications()

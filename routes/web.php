@@ -325,7 +325,7 @@ Route::get('/task-notifications', [TaskController::class, 'taskNotifications'])
 Route::post('/task-notifications/{id}/read', [TaskController::class, 'markNotificationRead'])
     ->name('task_notifications.read')
     ->middleware('auth');
-Route::prefix('tasks')->name('tasks.')->group(function () {
+Route::middleware('auth')->prefix('tasks')->name('tasks.')->group(function () {
 
     Route::get('/',              [TaskController::class, 'index'])       ->name('index');
     Route::get('/create',        [TaskController::class, 'create'])      ->name('create');

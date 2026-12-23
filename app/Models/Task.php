@@ -15,6 +15,8 @@ class Task extends Model
         'remarks',
         'is_carried_forward', 'carried_from_id',
         'created_by',
+        'updated_by',
+        'completed_by',
     ];
 
     protected $casts = [

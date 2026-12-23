@@ -1,4 +1,4 @@
-{{-- User ar employee duijoner ekoi header. Employee er je jinish e right nai (task, requisition) seta dekhabe na --}}
+{{-- User ar employee duijoner ekoi header. Employee er je jinish e right nai (task page, requisition) seta dekhabe na --}}
 @php($isEmployee = auth()->user()?->getRoleNames()->all() === ['employee'])
 <!--begin::Messenger Icon (Direct link, no dropdown)-->
 <a href="{{ url('/chat/users') }}"
@@ -47,19 +47,22 @@
         <div class="scroll-y mh-250px px-8" id="announcement_notifications_list"></div>
     </div>
 
-    @unless($isEmployee)
+    <div class="fw-bold px-8 pt-4">Task</div>
     <div class="tab-content">
 
     <!-- TASK NOTIFICATIONS -->
     <div class="tab-pane fade show active" id="task_notifications_tab">
         <div class="scroll-y mh-325px my-5 px-8" id="task_notifications_list"></div>
+        @unless($isEmployee)
         <div class="py-3 text-center border-top">
             <a href="{{ route('tasks.index') }}" class="btn btn-color-gray-600 btn-active-color-primary">
                 View All
             </a>
         </div>
+        @endunless
     </div>
 
+    @unless($isEmployee)
     <!-- REQUISITION LIST -->
     <div class="tab-pane fade" id="requisition_notifications_tab">
         <div class="scroll-y mh-325px my-5 px-8" id="requisition_notifications_list"></div>
@@ -69,9 +72,9 @@
             </a>
         </div>
     </div>
+    @endunless
 
 </div>
-    @endunless
 
 </div>
 <!--end::Notification Icon-->
@@ -137,6 +140,97 @@ function chatNotifications()
 
 chatNotifications();
 setInterval(chatNotifications, 3000);
+</script>
+@endpush
+
+@push('scripts')
+<script>
+function taskNotifications()
+{
+    $.ajax({
+        url: "{{ route('task_notifications') }}",
+        type: "GET",
+        dataType: "json",
+
+        success: function(data)
+        {
+            let totalCount = data.length;
+            $('#task_notifications_list').empty();
+
+            $.each(data, function(key, item){
+
+                let d = item.data;
+
+                let iconMap = {
+                    created: 'plus-circle',
+                    updated: 'notepad-edit',
+                    completed: 'check-circle'
+                };
+
+                let colorMap = {
+                    created: 'primary',
+                    updated: 'warning',
+                    completed: 'success'
+                };
+
+                let icon = iconMap[d.action] ?? 'information';
+                let color = colorMap[d.action] ?? 'primary';
+
+                $('#task_notifications_list').append(`
+                    <div class="d-flex flex-stack py-4 task-notification-item" 
+                         data-id="${item.id}" style="cursor:pointer;">
+
+                        <div class="d-flex align-items-center">
+                            <div class="symbol symbol-35px me-4">
+                                <span class="symbol-label bg-light-${color}">
+                                    {!! getIcon('information','fs-2 text-') !!}
+                                </span>
+                            </div>
+
+                            <div class="mb-0 me-2">
+                                <div class="fs-6 text-gray-800 fw-bold">
+                                    ${$('<div>').text(d.title).html()}
+                                </div>
+                                <div class="text-gray-400 fs-7">
+                                    ${$('<div>').text(d.message).html()}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                `);
+            });
+
+            if (totalCount === 0) {
+                $('#task_notifications_list').html(`
+                    <div class="text-center text-muted py-10">
+                        No New Task Notifications
+                    </div>
+                `);
+            }
+
+            // ✅ notificationsIcon badge count-এ requisition + task দুটোই যোগ হবে
+            window.taskNotificationCount = totalCount;
+            updateNotificationBadge();
+        }
+    });
+}
+
+// ✅ click করলে notification read মার্ক হবে
+$(document).on('click', '.task-notification-item', function () {
+    let id = $(this).data('id');
+    $.post(`/task-notifications/${id}/read`, {
+        _token: "{{ csrf_token() }}"
+    }, function () {
+        taskNotifications(); // refresh list
+    });
+});
+
+taskNotifications();
+
+setInterval(function(){
+    taskNotifications();
+}, 3000);
 </script>
 @endpush
 
@@ -262,95 +356,6 @@ setInterval(function(){
     requisitionsNotifications();
 
 },3000);
-
-
-
-function taskNotifications()
-{
-    $.ajax({
-        url: "{{ route('task_notifications') }}",
-        type: "GET",
-        dataType: "json",
-
-        success: function(data)
-        {
-            let totalCount = data.length;
-            $('#task_notifications_list').empty();
-
-            $.each(data, function(key, item){
-
-                let d = item.data;
-
-                let iconMap = {
-                    created: 'plus-circle',
-                    updated: 'notepad-edit',
-                    completed: 'check-circle'
-                };
-
-                let colorMap = {
-                    created: 'primary',
-                    updated: 'warning',
-                    completed: 'success'
-                };
-
-                let icon = iconMap[d.action] ?? 'information';
-                let color = colorMap[d.action] ?? 'primary';
-
-                $('#task_notifications_list').append(`
-                    <div class="d-flex flex-stack py-4 task-notification-item" 
-                         data-id="${item.id}" style="cursor:pointer;">
-
-                        <div class="d-flex align-items-center">
-                            <div class="symbol symbol-35px me-4">
-                                <span class="symbol-label bg-light-${color}">
-                                    {!! getIcon('information','fs-2 text-') !!}
-                                </span>
-                            </div>
-
-                            <div class="mb-0 me-2">
-                                <div class="fs-6 text-gray-800 fw-bold">
-                                    ${d.title}
-                                </div>
-                                <div class="text-gray-400 fs-7">
-                                    ${d.message}
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                `);
-            });
-
-            if (totalCount === 0) {
-                $('#task_notifications_list').html(`
-                    <div class="text-center text-muted py-10">
-                        No New Task Notifications
-                    </div>
-                `);
-            }
-
-            // ✅ notificationsIcon badge count-এ requisition + task দুটোই যোগ হবে
-            window.taskNotificationCount = totalCount;
-            updateNotificationBadge();
-        }
-    });
-}
-
-// ✅ click করলে notification read মার্ক হবে
-$(document).on('click', '.task-notification-item', function () {
-    let id = $(this).data('id');
-    $.post(`/task-notifications/${id}/read`, {
-        _token: "{{ csrf_token() }}"
-    }, function () {
-        taskNotifications(); // refresh list
-    });
-});
-
-taskNotifications();
-
-setInterval(function(){
-    taskNotifications();
-}, 3000);
 </script>
 
 @endpush
