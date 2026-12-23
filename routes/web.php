@@ -357,9 +357,6 @@ Route::get('work-orders/{workOrder}/pdf',
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('announcement_notifications', [\App\Http\Controllers\AnnouncementNotificationController::class, 'index'])->name('announcement_notifications');
-    Route::get('announcement_notifications/{id}', [\App\Http\Controllers\AnnouncementNotificationController::class, 'show'])->whereNumber('id')->name('announcement_notifications.show');
-    Route::get('announcement_notifications/{id}/file', [\App\Http\Controllers\AnnouncementNotificationController::class, 'file'])->whereNumber('id')->name('announcement_notifications.file');
     // Route::get('/ceo/notifications', [CEOController::class, 'getNotifications'])->name('ceo.notifications');
 
     // Employee-r nijer page
@@ -376,6 +373,11 @@ Route::get('work-orders/{workOrder}/pdf',
         Route::post('leaves', 'applyLeave')->name('leaves.store');
         Route::delete('leaves/{id}', 'cancelLeave')->whereNumber('id')->name('leaves.cancel');
         Route::get('ledger', 'ledger')->name('ledger');
+
+        // Notice (header notification)
+        Route::get('notices', [\App\Http\Controllers\AnnouncementNotificationController::class, 'index'])->name('notices');
+        Route::get('notices/{id}', [\App\Http\Controllers\AnnouncementNotificationController::class, 'show'])->whereNumber('id')->name('notices.show');
+        Route::get('notices/{id}/file', [\App\Http\Controllers\AnnouncementNotificationController::class, 'file'])->whereNumber('id')->name('notices.file');
     });
 
     // Employee login link

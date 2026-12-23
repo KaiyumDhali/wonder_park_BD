@@ -27,7 +27,7 @@ class AnnouncementNotificationController extends Controller
                 'title' => $a->title,
                 'date' => Carbon::parse($a->start_date)->format('d M Y'),
                 'new' => $a->status != 2,
-                'url' => route('announcement_notifications.show', $a->id),
+                'url' => route('my.notices.show', $a->id),
             ])->values(),
         ]);
     }

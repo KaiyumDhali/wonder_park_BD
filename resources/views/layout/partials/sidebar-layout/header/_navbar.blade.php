@@ -23,6 +23,8 @@
         </div> --}}
         @if (auth()->user()?->getRoleNames()->all() !== ['employee'])
 @include('partials/menus/_notifications-menu')
+@else
+@include('partials/menus/_notice-menu')
 @endif
         <!--end::Menu wrapper-->
     </div>
