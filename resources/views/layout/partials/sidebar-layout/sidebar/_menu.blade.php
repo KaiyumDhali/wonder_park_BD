@@ -137,58 +137,18 @@
         data-kt-scroll-dependencies="#kt_app_sidebar_logo, #kt_app_sidebar_footer"
         data-kt-scroll-wrappers="#kt_app_sidebar_menu" data-kt-scroll-offset="5px" data-kt-scroll-save-state="true">
 
-        @role('employee')
-            <div class="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6" id="#kt_app_sidebar_menu" data-kt-menu="true">
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.dashboard') ? 'active' : '' }}" href="{{ route('my.dashboard') }}">
-                        <i class="bi bi-grid-fill fs-2"></i>
-                        <span class="menu-title ms-4">Dashboard</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.profile') ? 'active' : '' }}" href="{{ route('my.profile') }}">
-                        <i class="bi bi-person-bounding-box fs-2"></i>
-                        <span class="menu-title ms-4">My Profile</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.attendance') ? 'active' : '' }}" href="{{ route('my.attendance') }}">
-                        <i class="bi bi-card-list fs-2"></i>
-                        <span class="menu-title ms-4">Attendance</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.attendance_summary') ? 'active' : '' }}" href="{{ route('my.attendance_summary') }}">
-                        <i class="bi bi-bar-chart-line fs-2"></i>
-                        <span class="menu-title ms-4">Attendance Summary</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.tasks*') ? 'active' : '' }}" href="{{ route('my.tasks') }}">
-                        <i class="bi bi-check2-square fs-2"></i>
-                        <span class="menu-title ms-4">My Tasks</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.leaves') ? 'active' : '' }}" href="{{ route('my.leaves') }}">
-                        <i class="bi bi-calendar-plus fs-2"></i>
-                        <span class="menu-title ms-4">Leave</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.payslips') ? 'active' : '' }}" href="{{ route('my.payslips') }}">
-                        <i class="bi bi-receipt fs-2"></i>
-                        <span class="menu-title ms-4">Payslip</span>
-                    </a>
-                </div>
-                <div class="menu-item">
-                    <a class="menu-link {{ request()->routeIs('my.ledger') ? 'active' : '' }}" href="{{ route('my.ledger') }}">
-                        <i class="bi bi-card-checklist fs-2"></i>
-                        <span class="menu-title ms-4">Ledger & Loan</span>
-                    </a>
-                </div>
-            </div>
-        @else
+        @php
+            // My Panel: employee link thakle. Admin menu: role onujayi.
+            $onlyEmployee = auth()->user()?->getRoleNames()->all() === ['employee'];
+            $isLinked = \App\Models\Employee::where('user_id', auth()->id())->where('status', 1)->exists();
+        @endphp
+        @if ($onlyEmployee || $isLinked)
+            @unless ($onlyEmployee)
+                <div class="px-6 pt-3 pb-1 text-white opacity-75 fw-bold fs-8 text-uppercase">My Panel</div>
+            @endunless
+            @include(config('settings.KT_THEME_LAYOUT_DIR').'/partials/sidebar-layout/sidebar/_my_menu')
+        @endif
+        @unless ($onlyEmployee)
 
         
             <!--begin::Menu-->
@@ -2502,7 +2462,7 @@
                     </div>
                     @endcan
             </div>
-        @endrole
+        @endunless
         <!--end::Menu-->
     </div>
     <!--end::Menu wrapper-->
