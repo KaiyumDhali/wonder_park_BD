@@ -40,7 +40,7 @@
                 <tbody>
                     @forelse ($requisitions as $r)
                         <tr><td class="fw-bold">{{ $r->number }}</td><td>{{ $r->created_at->format('d M Y') }}</td><td>{{ $r->subject }}</td><td>{{ number_format($r->total, 2) }}</td>
-                            <td><span class="badge badge-light-{{ ['approved' => 'success', 'rejected' => 'danger'][$r->status] ?? 'warning' }}">{{ ucfirst($r->status) }}</span><div class="text-muted fs-8">{{ $r->remarks }}</div></td>
+                            <td><span class="badge badge-light-{{ ['approved' => 'success', 'rejected' => 'danger'][$r->status] ?? 'warning' }}">{{ ucfirst($r->status) }}</span><div class="text-muted fs-8">{{ $r->remarks }}</div>@if ($r->status === 'approved')@php $lines = $r->items(); @endphp<div class="text-muted fs-8">Done {{ $lines->where('task_status', 'completed')->count() }}/{{ $lines->count() }} items</div>@endif</td>
                             <td class="text-end"><a href="{{ route('my.requisitions.pdf', $r->id) }}" target="_blank" class="btn btn-sm btn-light-primary">PDF</a></td></tr>
                     @empty
                         <tr><td colspan="6" class="text-center text-muted py-10">No requisition yet.</td></tr>

@@ -71,6 +71,13 @@ class StaffRequisitionController extends Controller
         return view('staff_requisitions.index', compact('requisitions', 'status'));
     }
 
+    public function show($id)
+    {
+        $r = StaffRequisition::with('employee')->findOrFail($id);
+
+        return view('staff_requisitions.show', ['r' => $r, 'items' => $r->items()]);
+    }
+
     public function pdf($id)
     {
         return $this->render(StaffRequisition::findOrFail($id));
@@ -80,7 +87,7 @@ class StaffRequisitionController extends Controller
     {
         $this->decide($id, 'approved');
 
-        return redirect()->route('tasks.create', ['requisition_id' => $id])->with('success', 'Requisition approved. Ekhon task create korun.');
+        return redirect()->route('staff_requisitions.show', $id)->with('success', 'Requisition approved. Item select kore task create korun.');
     }
 
     public function reject(Request $request, $id)

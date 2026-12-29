@@ -392,6 +392,7 @@ Route::get('work-orders/{workOrder}/pdf',
     Route::middleware('role:administrator|developer|Admin')->prefix('staff-requisitions')->name('staff_requisitions.')
         ->controller(\App\Http\Controllers\StaffRequisitionController::class)->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('{id}', 'show')->whereNumber('id')->name('show');
             Route::get('{id}/pdf', 'pdf')->whereNumber('id')->name('pdf');
             Route::post('{id}/approve', 'approve')->whereNumber('id')->name('approve');
             Route::post('{id}/reject', 'reject')->whereNumber('id')->name('reject');

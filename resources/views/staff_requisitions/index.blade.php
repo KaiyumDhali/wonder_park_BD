@@ -20,8 +20,8 @@
                                 @if ($r->status === 'pending')
                                     <form method="POST" action="{{ route('staff_requisitions.approve', $r->id) }}">@csrf<button class="btn btn-sm btn-success">Approve</button></form>
                                     <form method="POST" action="{{ route('staff_requisitions.reject', $r->id) }}" class="d-flex gap-2">@csrf<input name="remarks" placeholder="Reason" class="form-control form-control-sm w-125px"><button class="btn btn-sm btn-light-danger">Reject</button></form>
-                                @elseif ($r->status === 'approved' && !$r->task_id)
-                                    <a href="{{ route('tasks.create', ['requisition_id' => $r->id]) }}" class="btn btn-sm btn-light-success">Create task</a>
+                                @elseif ($r->status === 'approved')
+                                    <a href="{{ route('staff_requisitions.show', $r->id) }}" class="btn btn-sm btn-light-success">Tasks ({{ $r->items()->whereNotNull('task_id')->count() }}/{{ $r->items()->count() }})</a>
                                 @endif
                             </div></td></tr>
                     @empty

@@ -108,16 +108,22 @@ class TaskController extends Controller
         // Approved requisition theke ele form aage theke puron thakbe
         $prefill = null;
         if ($request->filled('requisition_id')) {
-            $r = \App\Models\StaffRequisition::where('status', 'approved')->whereNull('task_id')->find($request->integer('requisition_id'));
+            $r = \App\Models\StaffRequisition::where('status', 'approved')->find($request->integer('requisition_id'));
+            $ids = array_map('intval', (array) $request->query('item_ids', []));
+            $items = $r ? $r->items()->whereNull('task_id')->whereIn('id', $ids) : collect();
+            if ($r && $items->isEmpty()) {
+                return redirect()->route('staff_requisitions.show', $r->id)->withErrors('Task-er jonno ontoto ekta item select korun.');
+            }
             if ($r) {
-                $lines = $r->items()->map(fn ($i) => "- {$i->item}: {$i->qty} {$i->unit}")->implode("\n");
+                $lines = $items->map(fn ($i) => "- {$i->item}: {$i->qty} {$i->unit}")->implode("\n");
                 $prefill = [
                     'requisition_id' => $r->id,
-                    'title'          => "{$r->number}: {$r->subject}",
+                    'requisition_items' => $items->pluck('id')->implode(','),
+                    'title'          => "{$r->number}: " . ($items->count() === 1 ? $items->first()->item : $r->subject),
                     'description'    => trim($r->purpose . "\n" . $lines),
                     'issue_date'     => date('Y-m-d'),
                     'end_date'       => max($r->required_date->toDateString(), date('Y-m-d')),
-                    'budget'         => $r->total,
+                    'budget'         => $items->sum('amount'),
                     'priority'       => $r->priority,
                 ];
                 $prefill = array_merge($prefill, array_intersect_key($request->old(), $prefill));
@@ -142,6 +148,17 @@ class TaskController extends Controller
         'priority'   => 'required|in:low,medium,high',
     ]);
 
+    // requisition-er je item-er task ekhono hoyni shudhu segulo (double submit thekate)
+    $itemIds = collect();
+    if ($request->filled('requisition_id')) {
+        $r = \App\Models\StaffRequisition::where('status', 'approved')->findOrFail($request->integer('requisition_id'));
+        $wanted = array_map('intval', explode(',', (string) $request->input('requisition_items')));
+        $itemIds = $r->items()->whereNull('task_id')->whereIn('id', $wanted)->pluck('id');
+        if ($itemIds->isEmpty()) {
+            return redirect()->route('staff_requisitions.show', $r->id)->withErrors('Ei item-gulor task age-i toiri hoyeche.');
+        }
+    }
+
     $task = Task::create([              // ✅ $task = যোগ করা হলো
         'title'       => $request->title,
         'description' => $request->description,
@@ -154,9 +171,8 @@ class TaskController extends Controller
         'created_by'  => auth()->id(),
     ]);
 
-    if ($request->filled('requisition_id')) {
-            \App\Models\StaffRequisition::whereKey($request->integer('requisition_id'))
-                ->where('status', 'approved')->whereNull('task_id')->update(['task_id' => $task->id]);
+    if ($itemIds->isNotEmpty()) {
+            \Illuminate\Support\Facades\DB::table('staff_requisition_items')->whereIn('id', $itemIds)->update(['task_id' => $task->id]);
         }
 
     $this->notify($task, 'created');

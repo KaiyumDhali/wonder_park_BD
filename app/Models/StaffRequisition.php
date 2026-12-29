@@ -23,7 +23,12 @@ class StaffRequisition extends Model
 
     public function items()
     {
-        return DB::table('staff_requisition_items')->where('staff_requisition_id', $this->id)->orderBy('id')->get();
+        // delete ba cancel howa task-er item abar free
+        return DB::table('staff_requisition_items as i')
+            ->leftJoin('tasks as t', fn ($join) => $join->on('t.id', '=', 'i.task_id')->where('t.status', '!=', 'cancelled'))
+            ->where('i.staff_requisition_id', $this->id)->orderBy('i.id')
+            ->get(['i.id', 'i.item', 'i.qty', 'i.unit', 'i.rate', 'i.amount', 't.id as task_id', 't.title as task_title',
+                't.status as task_status', 't.budget as task_budget', 't.actual_cost as task_spent']);
     }
 
     public function getNumberAttribute(): string
