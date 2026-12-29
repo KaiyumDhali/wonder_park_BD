@@ -176,6 +176,10 @@ class TaskController extends Controller
         }
 
     $this->notify($task, 'created');
+    // requisition theke hole oi page-ei ferot, jate baki item chokhe pore
+    if ($itemIds->isNotEmpty()) {
+        return redirect()->route('staff_requisitions.show', $request->integer('requisition_id'))->with('success', 'Task created: ' . $task->title);
+    }
     return redirect()
         ->route('tasks.index')
         ->with('success', 'Task তৈরি হয়েছে।');

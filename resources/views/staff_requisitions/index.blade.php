@@ -21,7 +21,10 @@
                                     <form method="POST" action="{{ route('staff_requisitions.approve', $r->id) }}">@csrf<button class="btn btn-sm btn-success">Approve</button></form>
                                     <form method="POST" action="{{ route('staff_requisitions.reject', $r->id) }}" class="d-flex gap-2">@csrf<input name="remarks" placeholder="Reason" class="form-control form-control-sm w-125px"><button class="btn btn-sm btn-light-danger">Reject</button></form>
                                 @elseif ($r->status === 'approved')
-                                    <a href="{{ route('staff_requisitions.show', $r->id) }}" class="btn btn-sm btn-light-success">Tasks ({{ $r->items()->whereNotNull('task_id')->count() }}/{{ $r->items()->count() }})</a>
+                                    @php
+                                        $left = $r->items()->whereNull('task_id')->count();
+                                    @endphp
+                                    <a href="{{ route('staff_requisitions.show', $r->id) }}" class="btn btn-sm btn-light-{{ $left ? 'warning' : 'success' }}">{{ $left ? $left . ' item pending' : 'All tasked' }}</a>
                                 @endif
                             </div></td></tr>
                     @empty
