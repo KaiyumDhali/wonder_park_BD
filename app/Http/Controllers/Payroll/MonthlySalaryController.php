@@ -275,7 +275,7 @@ class MonthlySalaryController extends Controller
         if ($noSalary->isNotEmpty()) {
             $codes = Employee::whereIn('id', $noSalary)->pluck('employee_code')->implode(', ');
             return redirect()->route('monthly_salaries.index')->with([
-                'message' => 'Gross salary set kora nai (Employee Code: ' . $codes . ')',
+                'message' => 'Gross salary is not set (Employee Code: ' . $codes . ')',
                 'alert-type' => 'danger',
             ]);
         }

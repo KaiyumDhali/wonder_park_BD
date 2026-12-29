@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\StaffRequisition;
+use App\Models\User;
+use App\Notifications\StaffRequisitionNotification;
+use Illuminate\Support\Facades\Notification;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +16,7 @@ class StaffRequisitionController extends Controller
     private function me(): Employee
     {
         $employee = Employee::where('user_id', auth()->id())->where('status', 1)->first();
-        abort_unless($employee, 403, 'Apnar account-er sathe kono active employee link kora nei.');
+        abort_unless($employee, 403, 'No active employee is linked to your account.');
 
         return $employee;
     }
@@ -41,7 +44,7 @@ class StaffRequisitionController extends Controller
             'items.*.rate'  => 'nullable|numeric|min:0|max:100000000',
         ]);
 
-        DB::transaction(function () use ($data, $employee) {
+        $requisition = DB::transaction(function () use ($data, $employee) {
             $items = collect($data['items'])->values()->map(fn ($i) => [
                 'item'   => $i['item'],
                 'qty'    => $i['qty'],
@@ -52,7 +55,14 @@ class StaffRequisitionController extends Controller
             unset($data['items']);
             $requisition = StaffRequisition::create($data + ['employee_id' => $employee->id, 'total' => $items->sum('amount')]);
             DB::table('staff_requisition_items')->insert($items->map(fn ($i) => $i + ['staff_requisition_id' => $requisition->id])->all());
+
+            return $requisition;
         });
+
+        Notification::send(
+            User::whereHas('roles', fn ($q) => $q->whereIn('name', ['administrator', 'developer', 'Admin']))->get(),
+            new StaffRequisitionNotification($requisition, 'submitted')
+        );
 
         return redirect()->route('my.requisitions')->with('success', 'Requisition submitted.');
     }
@@ -89,7 +99,7 @@ class StaffRequisitionController extends Controller
             return $this->alreadyDecided($id);
         }
 
-        return redirect()->route('staff_requisitions.show', $id)->with('success', 'Requisition approved. Item select kore task create korun.');
+        return redirect()->route('staff_requisitions.show', $id)->with('success', 'Requisition approved. Select items to create a task.');
     }
 
     public function reject(Request $request, $id)
@@ -105,9 +115,30 @@ class StaffRequisitionController extends Controller
     // pending thaklei shudhu, jate dui bar approve na hoy
     private function decide($id, string $status, ?string $remarks = null): bool
     {
-        return (bool) StaffRequisition::whereKey($id)->where('status', 'pending')->update([
+        $changed = (bool) StaffRequisition::whereKey($id)->where('status', 'pending')->update([
             'status' => $status, 'remarks' => $remarks, 'approved_by' => auth()->id(), 'approved_at' => now(),
         ]);
+
+        if ($changed) {
+            $requisition = StaffRequisition::find($id);
+            User::find($requisition->employee?->user_id)?->notify(new StaffRequisitionNotification($requisition, $status));
+        }
+
+        return $changed;
+    }
+
+    // header bell
+    public function notifications()
+    {
+        return response()->json(auth()->user()->unreadNotifications()
+            ->where('type', StaffRequisitionNotification::class)->latest()->take(10)->get());
+    }
+
+    public function readNotification($id)
+    {
+        auth()->user()->notifications()->findOrFail($id)->markAsRead();
+
+        return response()->json(['success' => true]);
     }
 
     // double click ba purono tab theke ele error page na, message
@@ -115,7 +146,7 @@ class StaffRequisitionController extends Controller
     {
         $r = StaffRequisition::findOrFail($id);
 
-        return redirect()->route('staff_requisitions.show', $r->id)->withErrors("Ei requisition age-i {$r->status} hoye geche.");
+        return redirect()->route('staff_requisitions.show', $r->id)->withErrors("This requisition is already {$r->status}.");
     }
 
     private function render(StaffRequisition $requisition)

@@ -109,7 +109,7 @@
                     </form>
                     @can('write monthly salary')
                     <form action="{{ route('monthly_salaries_approve') }}" method="POST" class="ms-4"
-                        onsubmit="return confirm('Ei mash-er shob pending salary approve korben? Approve-er por regenerate kora jabe na.');">
+                        onsubmit="return confirm('Approve all pending salaries of this month? They cannot be regenerated after approval.');">
                         @csrf
                         <input type="hidden" name="salary_month" id="approve_month">
                         <button type="submit" class="btn btn-sm btn-success"

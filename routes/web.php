@@ -377,6 +377,8 @@ Route::get('work-orders/{workOrder}/pdf',
         $req = \App\Http\Controllers\StaffRequisitionController::class;
         Route::get('requisitions', [$req, 'mine'])->name('requisitions');
         Route::post('requisitions', [$req, 'store'])->name('requisitions.store');
+        Route::get('requisition-notifications', [$req, 'notifications'])->name('requisition_notifications');
+        Route::post('requisition-notifications/{id}/read', [$req, 'readNotification'])->name('requisition_notifications.read');
         Route::get('requisitions/{id}/pdf', [$req, 'myPdf'])->whereNumber('id')->name('requisitions.pdf');
 
         Route::get('tasks', [\App\Http\Controllers\MyTaskController::class, 'index'])->name('tasks');

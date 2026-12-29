@@ -30,7 +30,7 @@ class MyController extends Controller
     private function me(): Employee
     {
         $employee = Employee::where('user_id', auth()->id())->where('status', 1)->first();
-        abort_unless($employee, 403, 'Apnar account-er sathe kono active employee link kora nei. HR-ke janan.');
+        abort_unless($employee, 403, 'No active employee is linked to your account. Please contact HR.');
 
         return $employee;
     }
@@ -221,7 +221,7 @@ class MyController extends Controller
         $end = Carbon::parse($data['leave_end_date']);
         $fail = fn ($message) => throw ValidationException::withMessages(['leave_start_date' => $message]);
         if ($start->year !== $end->year) {
-            $fail('Dui year-er leave alada kore apply korun.');
+            $fail('Please apply separately for leave in two different years.');
         }
         $days = (int) $start->diffInDays($end) + 1;
 
@@ -234,17 +234,17 @@ class MyController extends Controller
             $setting = EmployeeLeaveSetting::where('employee_id', $employee->id)->where('leave_year', $start->year)
                 ->orderByDesc('id')->lockForUpdate()->first();
             if (!$setting) {
-                $fail('Ei year-er leave setting nei. HR-ke janan.');
+                $fail('Leave settings for this year are missing. Please contact HR.');
             }
             $overlap = EmployeeLeaveEntry::where('employee_id', $employee->id)
                 ->where('leave_start_date', '<=', $end->toDateString())
                 ->where('leave_end_date', '>=', $start->toDateString())
                 ->get()->contains(fn ($e) => self::state($e) !== 'Rejected');
             if ($overlap) {
-                $fail('Ei date-e age theke leave ache.');
+                $fail('You already have leave on these dates.');
             }
             if ($days > $this->balances($employee, $start->year)[$data['leave_type']]['left']) {
-                $fail('Leave balance jothesto na.');
+                $fail('Not enough leave balance.');
             }
 
             EmployeeLeaveEntry::create($data + [
@@ -273,7 +273,7 @@ class MyController extends Controller
             ->where(fn ($q) => $q->whereNull('management_status')->orWhere('management_status', 0))
             ->delete();
         if (!$deleted) {
-            return back()->withErrors('Ei leave ar cancel kora jabe na.');
+            return back()->withErrors('This leave can no longer be cancelled.');
         }
 
         return back()->with('success', 'Leave cancelled.');

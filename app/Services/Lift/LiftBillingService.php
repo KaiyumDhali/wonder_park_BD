@@ -38,17 +38,17 @@ class LiftBillingService
     {
         $unitIds = array_values(array_unique(array_map('intval', $unitIds)));
         if (!$unitIds) {
-            throw new RuntimeException('Kombokhomo ekta lift select korun.');
+            throw new RuntimeException('Select at least one lift.');
         }
         if (Carbon::parse($d['end_date'])->lt(Carbon::parse($d['start_date']))) {
-            throw new RuntimeException('End date start date er age hote parbe na.');
+            throw new RuntimeException('End date cannot be before start date.');
         }
         if (!isset(LiftContract::CYCLE_MONTHS[$d['billing_cycle']])) {
-            throw new RuntimeException('Billing cycle thik na.');
+            throw new RuntimeException('Invalid billing cycle.');
         }
         $ok = LiftUnit::whereIn('id', $unitIds)->where('customer_id', $d['customer_id'])->where('status', 1)->count();
         if ($ok !== count($unitIds)) {
-            throw new RuntimeException('Select kora lift gulo ei customer er na ba inactive.');
+            throw new RuntimeException('The selected lifts do not belong to this customer or are inactive.');
         }
 
         return DB::transaction(function () use ($d, $unitIds, $by) {
@@ -114,7 +114,7 @@ class LiftBillingService
                 throw new RuntimeException('Contract active na.');
             }
             if (!$c->next_bill_date || $c->next_bill_date->gt($c->end_date)) {
-                throw new RuntimeException('Ei contract er shob period er bill deya hoye geche.');
+                throw new RuntimeException('All periods of this contract are already billed.');
             }
 
             $from = $c->next_bill_date->copy();
@@ -181,7 +181,7 @@ class LiftBillingService
         return DB::transaction(function () use ($jobId, $d, $parts, $by) {
             $job = LiftJob::lockForUpdate()->findOrFail($jobId);
             if ($job->status !== 'scheduled') {
-                throw new RuntimeException('Ei job ager e complete/cancel hoye geche.');
+                throw new RuntimeException('This job is already completed or cancelled.');
             }
             $billable = !empty($d['is_billable']);
             $serviceCharge = $billable ? round((float) ($d['service_charge'] ?? 0), 2) : 0.0;
@@ -211,7 +211,7 @@ class LiftBillingService
                 $avail = (float) Stock::where('product_id', $pid)->where('warehouse_id', $wid)
                     ->selectRaw('IFNULL(SUM(stock_in_quantity),0) - IFNULL(SUM(stock_out_quantity),0) AS q')->value('q');
                 if ($qty > $avail + 0.0001) {
-                    throw new RuntimeException("Stock kom: {$product->product_name} — ache $avail, lagbe $qty.");
+                    throw new RuntimeException("Insufficient stock: {$product->product_name} — available $avail, required $qty.");
                 }
                 $cost = (float) (Stock::where('product_id', $pid)->max('stock_in_unit_price') ?: ($product->purchase_price ?? 0));
                 $total = round($qty * $price, 2);
@@ -261,7 +261,7 @@ class LiftBillingService
         DB::transaction(function () use ($jobId) {
             $job = LiftJob::lockForUpdate()->findOrFail($jobId);
             if ($job->status !== 'scheduled') {
-                throw new RuntimeException('Shudhu scheduled job cancel kora jay.');
+                throw new RuntimeException('Only scheduled jobs can be cancelled.');
             }
             $job->update(['status' => 'cancelled']);
         });
@@ -272,14 +272,14 @@ class LiftBillingService
         return DB::transaction(function () use ($jobId, $billDate, $discount, $by) {
             $job = LiftJob::lockForUpdate()->findOrFail($jobId);
             if ($job->status !== 'completed' || !$job->is_billable) {
-                throw new RuntimeException('Shudhu complete kora billable job er bill hoy.');
+                throw new RuntimeException('Only completed billable jobs can be billed.');
             }
             if ($job->bill_id) {
-                throw new RuntimeException('Ei job er bill ager e deya hoyeche.');
+                throw new RuntimeException('This job is already billed.');
             }
             $discount = round($discount, 2);
             if ($discount < 0 || $discount > round($job->service_charge + $job->parts_total, 2)) {
-                throw new RuntimeException('Discount thik na.');
+                throw new RuntimeException('Invalid discount.');
             }
 
             $bill = $this->createBill([
@@ -305,7 +305,7 @@ class LiftBillingService
     {
         $total = round((float) $b['service_amount'] + (float) $b['parts_amount'] - (float) $b['discount'], 2);
         if ($total <= 0) {
-            throw new RuntimeException('Bill er total 0 er cheye beshi hote hobe.');
+            throw new RuntimeException('Bill total must be greater than 0.');
         }
         $serviceAccId = $this->finance->serviceAccountId();
         $customer = FinanceAccount::where('id', $b['customer_id'])->where('account_status', 1)->first();
@@ -343,12 +343,12 @@ class LiftBillingService
             $amount = round($amount, 2);
             $due = round($bill->total_amount - $bill->paid_amount, 2);
             if ($amount <= 0 || $amount > $due + 0.005) {
-                throw new RuntimeException("Amount thik na. Baki ache: $due");
+                throw new RuntimeException("Invalid amount. Due: $due");
             }
 
             $recv = FinanceAccount::where('id', $receiveAccountId)->where('account_status', 1)->first();
             if (!$recv || !in_array((string) $recv->account_group_code, self::RECEIVE_GROUP_CODES, true)) {
-                throw new RuntimeException('Cash / Mobile Bank / Bank account select korun.');
+                throw new RuntimeException('Select a Cash, Mobile Bank or Bank account.');
             }
             $groupName = DB::table('finance_groups')->where('id', $recv->financegroup_id)->value('group_name');
             $customer = FinanceAccount::find($bill->customer_id);
@@ -387,7 +387,7 @@ class LiftBillingService
         return DB::transaction(function () use ($billId, $date, $by) {
             $bill = LiftBill::lockForUpdate()->findOrFail($billId);
             if ($bill->status !== 'unpaid' || (float) $bill->paid_amount > 0) {
-                throw new RuntimeException('Jei bill e taka neya hoyeche ba already cancel, seta cancel kora jay na.');
+                throw new RuntimeException('A bill that has received payment or is already cancelled cannot be cancelled.');
             }
 
             $contract = null;
@@ -395,7 +395,7 @@ class LiftBillingService
                 $contract = LiftContract::lockForUpdate()->findOrFail($bill->contract_id);
                 $latest = LiftBill::where('contract_id', $contract->id)->where('status', '!=', 'cancelled')->max('id');
                 if ((int) $latest !== (int) $bill->id) {
-                    throw new RuntimeException('Shudhu contract er shesh bill cancel kora jay.');
+                    throw new RuntimeException('Only the last bill of a contract can be cancelled.');
                 }
             }
 

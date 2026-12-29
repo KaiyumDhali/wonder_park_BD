@@ -26,7 +26,7 @@ class EmployeeLoginController extends Controller
     public function store(Request $request, Employee $employee)
     {
         if ($employee->user_id && User::whereKey($employee->user_id)->exists()) {
-            return back()->withErrors('Ei employee-r login age-i link kora ache.');
+            return back()->withErrors('This employee already has a login linked.');
         }
 
         $data = $request->validate([

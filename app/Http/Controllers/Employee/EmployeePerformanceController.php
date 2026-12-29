@@ -58,10 +58,10 @@ class EmployeePerformanceController extends Controller
     private function marksMessages(): array
     {
         return [
-            'marks.*.required' => 'Sob performance type er mark dite hobe.',
-            'marks.*.numeric'  => 'Mark obossoi number hote hobe.',
-            'marks.*.min'      => 'Mark 0 er kom hobe na.',
-            'marks.*.max'      => 'Mark ' . $this->max() . ' er beshi hobe na.',
+            'marks.*.required' => 'Marks are required for every performance type.',
+            'marks.*.numeric'  => 'Marks must be a number.',
+            'marks.*.min'      => 'Marks cannot be less than 0.',
+            'marks.*.max'      => 'Marks cannot be more than ' . $this->max() . '.',
         ];
     }
 
@@ -150,11 +150,11 @@ class EmployeePerformanceController extends Controller
 
         $typeIds = PerformanceType::where('status', 1)->pluck('id');
         if ($typeIds->isEmpty()) {
-            return back()->withInput()->withErrors(['marks' => 'Kono active Performance Type nei.']);
+            return back()->withInput()->withErrors(['marks' => 'There is no active Performance Type.']);
         }
         foreach ($typeIds as $typeId) {
             if (!isset($request->marks[$typeId])) {
-                return back()->withInput()->withErrors(['marks' => 'Sob performance type er mark dite hobe.']);
+                return back()->withInput()->withErrors(['marks' => 'Marks are required for every performance type.']);
             }
         }
 
@@ -164,7 +164,7 @@ class EmployeePerformanceController extends Controller
             ->orderBy('id')->first();
         if ($existing) {
             return back()->withInput()->withErrors([
-                'performance_month' => 'Ei employee er ei mase already entry deya ache. Edit korte: ' . route('employee_performance.edit', $existing->id),
+                'performance_month' => 'An entry already exists for this employee in this month. Edit it here: ' . route('employee_performance.edit', $existing->id),
             ]);
         }
 

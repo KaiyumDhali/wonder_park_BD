@@ -42,7 +42,7 @@ class FinancePostingService
         }
         $root = DB::table('finance_groups')->where('id', $acc->financegroup_id)->value('group_code');
         if (!$root || substr((string) $root, 0, 1) !== '3') {
-            throw new RuntimeException("Service Account (ID: $id) Income group (3...) er under e nei. Income group e account khulun.");
+            throw new RuntimeException("Service Account (ID: $id) is not under the Income group (3...). Create the account in the Income group.");
         }
         return $id;
     }
@@ -55,7 +55,7 @@ class FinancePostingService
     {
         $amount = round((float) $p['amount'], 2);
         if ($amount <= 0) {
-            throw new RuntimeException('Voucher er amount 0 er cheye beshi hote hobe.');
+            throw new RuntimeException('Voucher amount must be greater than 0.');
         }
         if ((int) $p['dr_account_id'] === (int) $p['cr_account_id']) {
             throw new RuntimeException('Dr ar Cr account ek hote parbe na.');
@@ -91,7 +91,7 @@ class FinancePostingService
             ->selectRaw("SUM(CASE WHEN balance_type='Dr' THEN amount ELSE 0 END) AS dr, SUM(CASE WHEN balance_type='Cr' THEN amount ELSE 0 END) AS cr")
             ->first();
         if (round((float) $sums->dr - (float) $sums->cr, 2) != 0.0) {
-            throw new RuntimeException("Voucher $voucherNo balanced na (Dr ≠ Cr). Entry batil kora hoyeche.");
+            throw new RuntimeException("Voucher $voucherNo is not balanced (Dr ≠ Cr). The entry was cancelled.");
         }
 
         return $voucherNo;

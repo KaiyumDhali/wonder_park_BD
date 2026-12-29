@@ -1801,7 +1801,7 @@ public function update1(Request $request, $invoiceNumber)
  
     // Payment dile account lagbe
     if ((float) $request->receive_amount > 0 && !$request->receive_account) {
-        return back()->withInput()->withErrors('Payment account select korun.');
+        return back()->withInput()->withErrors('Please select a payment account.');
     }
  
     DB::beginTransaction();

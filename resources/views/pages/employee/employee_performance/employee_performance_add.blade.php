@@ -99,7 +99,7 @@
             }
             $('#existingAlert').addClass('d-none');
             if (!res.count) {
-                $('#performanceList').removeClass('d-none').html('<div class="alert alert-danger">Kono active Performance Type nei. Age Performance Type add korun.</div>');
+                $('#performanceList').removeClass('d-none').html('<div class="alert alert-danger">There is no active Performance Type. Please add one first.</div>');
                 $('#save').addClass('d-none');
                 return;
             }

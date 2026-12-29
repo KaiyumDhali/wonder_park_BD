@@ -50,7 +50,7 @@ class leaveReportController extends Controller
                                                 // Salary theke kata: leave entry hoy na, alada table-e jay
                         if (($dd['type'] ?? '') === LateLeavePolicy::SALARY) {
                             if ((int) $dd['days'] > 31) {
-                                throw new \Exception('Salary deduction 31 din er beshi hobe na.');
+                                throw new \Exception('Salary deduction cannot be more than 31 days.');
                             }
                             DB::table('late_salary_deductions')->insert([
                                 'employee_id' => $data['selected_users'],
@@ -69,7 +69,7 @@ class leaveReportController extends Controller
                         }
                         $bal = $this->typeBalance($data['selected_users'], $data['year'], $dd['type'], $date);
                         if ((int) $dd['days'] > $bal) {
-                            throw new \Exception($dd['type'] . ' leave balance (' . $bal . ' din) er cheye beshi kata jabe na.');
+                            throw new \Exception($dd['type'] . ' deduction cannot be more than the leave balance (' . $bal . ' days).');
                         }
                         EmployeeLeaveEntry::create([
                             'leave_year' => $data['year'],

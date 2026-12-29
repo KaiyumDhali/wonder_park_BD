@@ -112,7 +112,7 @@ class TaskController extends Controller
             $ids = array_map('intval', (array) $request->query('item_ids', []));
             $items = $r ? $r->items()->whereNull('task_id')->whereIn('id', $ids) : collect();
             if ($r && $items->isEmpty()) {
-                return redirect()->route('staff_requisitions.show', $r->id)->withErrors('Task-er jonno ontoto ekta item select korun.');
+                return redirect()->route('staff_requisitions.show', $r->id)->withErrors('Select at least one item for the task.');
             }
             if ($r) {
                 $lines = $items->map(fn ($i) => "- {$i->item}: {$i->qty} {$i->unit}")->implode("\n");
@@ -155,7 +155,7 @@ class TaskController extends Controller
         $wanted = array_map('intval', explode(',', (string) $request->input('requisition_items')));
         $itemIds = $r->items()->whereNull('task_id')->whereIn('id', $wanted)->pluck('id');
         if ($itemIds->isEmpty()) {
-            return redirect()->route('staff_requisitions.show', $r->id)->withErrors('Ei item-gulor task age-i toiri hoyeche.');
+            return redirect()->route('staff_requisitions.show', $r->id)->withErrors('A task has already been created for these items.');
         }
     }
 
@@ -182,7 +182,7 @@ class TaskController extends Controller
     }
     return redirect()
         ->route('tasks.index')
-        ->with('success', 'Task তৈরি হয়েছে।');
+        ->with('success', 'Task created.');
 }
 
     /*
@@ -226,7 +226,7 @@ class TaskController extends Controller
     $this->notify($task, 'updated');
     return redirect()
         ->route('tasks.index')
-        ->with('success', 'Task আপডেট হয়েছে।');
+        ->with('success', 'Task updated.');
 }
 
     /*
@@ -253,7 +253,7 @@ class TaskController extends Controller
 
 $this->notify($task, 'approved');
 
-return back()->with('success', 'Task approve করা হয়েছে এবং user assign করা হয়েছে।');
+return back()->with('success', 'Task approved and users assigned.');
     }
 
     /*
@@ -265,7 +265,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
     {
         Task::findOrFail($id)->update(['status' => 'cancelled']);
 
-        return back()->with('success', 'Task cancel করা হয়েছে।');
+        return back()->with('success', 'Task cancelled.');
     }
 
     /*
@@ -277,7 +277,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
     {
         Task::findOrFail($id)->update(['status' => 'pending']);
 
-        return back()->with('success', 'Task pending এ ফিরিয়ে আনা হয়েছে।');
+        return back()->with('success', 'Task moved back to pending.');
     }
 
     /*
@@ -301,7 +301,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
     ]);
 
     $this->notify($task, 'completed');
-    return back()->with('success', 'Task সম্পন্ন হয়েছে।');
+    return back()->with('success', 'Task completed.');
 }
 
     /*
@@ -321,7 +321,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
 
         $alreadyCarried = Task::where('carried_from_id', $task->id)->exists();
         if ($alreadyCarried) {
-            return back()->with('error', 'এই task ইতিমধ্যে carry forward হয়েছে।');
+            return back()->with('error', 'This task has already been carried forward.');
         }
 
         Task::create([
@@ -338,7 +338,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
             'created_by'         => auth()->id(),
         ]);
 
-        return back()->with('success', "{$task->title} carry forward হয়েছে।");
+        return back()->with('success', "{$task->title} carried forward.");
     }
 
     /*
@@ -369,7 +369,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
             ->get();
 
         if ($pendingTasks->isEmpty()) {
-            return back()->with('error', 'ওই মাসে কোনো pending task নেই অথবা সব tasks ইতিমধ্যে carry forward হয়েছে।');
+            return back()->with('error', 'No pending task in that month, or all tasks are already carried forward.');
         }
 
         $count = 0;
@@ -391,7 +391,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
             $count++;
         }
 
-        return back()->with('success', "{$count}টি pending task carry forward হয়েছে।");
+        return back()->with('success', "{$count} pending task(s) carried forward.");
     }
 
     /*
@@ -402,7 +402,7 @@ return back()->with('success', 'Task approve করা হয়েছে এব
     public function destroy($id)
     {
         Task::findOrFail($id)->delete();
-        return back()->with('success', 'Task মুছা হয়েছে।');
+        return back()->with('success', 'Task deleted.');
     }
 
     // administrator, task assign kora user ar je task banaise — sobai pabe

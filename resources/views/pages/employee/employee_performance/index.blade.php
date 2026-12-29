@@ -61,7 +61,7 @@
                                         @can('write employee performance')
                                             <a href="{{ route('employee_performance.edit', $entry->id) }}" class="btn btn-sm btn-light-primary py-1">Edit</a>
                                             <form method="POST" action="{{ route('employee_performance.destroy', $entry->id) }}" class="d-inline"
-                                                onsubmit="return confirm('Ei mase r sob performance entry delete hobe. Nishchit?')">
+                                                onsubmit="return confirm('All performance entries of this month will be deleted. Are you sure?')">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-light-danger py-1">Delete</button>

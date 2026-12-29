@@ -192,7 +192,7 @@ class PayrollCalculator
             'leave_days'     => $r['leave_days'],
             'absent_days'    => $r['absent_days'],
             'rows'           => $rows,
-            'warnings'       => $net < 0 ? ['Net salary negative, 0 kora holo'] : [],
+            'warnings'       => $net < 0 ? ['Net salary was negative, set to 0'] : [],
         ];
     }
 

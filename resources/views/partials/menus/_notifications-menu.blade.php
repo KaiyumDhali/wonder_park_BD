@@ -47,6 +47,11 @@
         <div class="scroll-y mh-250px px-8" id="announcement_notifications_list"></div>
     </div>
 
+    <div class="border-bottom">
+        <div class="fw-bold px-8 pt-4">Requisition Approval</div>
+        <div class="scroll-y mh-250px px-8" id="staff_requisition_list"></div>
+    </div>
+
     <div class="fw-bold px-8 pt-4">Task</div>
     <div class="tab-content">
 
@@ -83,7 +88,7 @@
 function updateNotificationBadge()
 {
     let total = (window.taskNotificationCount || 0) + (window.requisitionNotificationCount || 0)
-        + (window.announcementNotificationCount || 0);
+        + (window.announcementNotificationCount || 0) + (window.staffRequisitionCount || 0);
 
     if (total > 0) {
         $('#notificationsIcon').html(`
@@ -365,4 +370,35 @@ setInterval(function(){
 @endpush
 @endunless
 
+
+@push('scripts')
+<script>
+(function () {
+    function load() {
+        $.getJSON("{{ route('my.requisition_notifications') }}", function (data) {
+            var list = $('#staff_requisition_list').empty();
+            $.each(data, function (i, item) {
+                var row = $('<div class="py-3 staff-req-item" style="cursor:pointer"></div>')
+                    .attr('data-id', item.id).attr('data-url', item.data.url);
+                row.append($('<div class="fs-6 fw-bold text-gray-800"></div>').text(item.data.title));
+                row.append($('<div class="fs-7 text-gray-500"></div>').text(item.data.message));
+                list.append(row);
+            });
+            if (!data.length) {
+                list.html('<div class="text-center text-muted py-5">No new requisition notifications</div>');
+            }
+            window.staffRequisitionCount = data.length;
+            updateNotificationBadge();
+        });
+    }
+    $(document).on('click', '.staff-req-item', function () {
+        var url = $(this).data('url');
+        $.post("{{ url('my/requisition-notifications') }}/" + $(this).data('id') + '/read', { _token: "{{ csrf_token() }}" })
+            .always(function () { window.location.href = "{{ url('/') }}" + url; });
+    });
+    load();
+    setInterval(load, 10000);
+})();
+</script>
+@endpush
 @include('partials/menus/_notice-script')

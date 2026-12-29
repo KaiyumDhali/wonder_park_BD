@@ -334,7 +334,7 @@
                         </button>
 
                         <button type="button" class="btn btn-xs btn-light-danger"
-                            onclick="if(confirm('Task cancel করবেন?')) document.getElementById('cancelForm{{ $task->id }}').submit();">
+                            onclick="if(confirm('Cancel this task?')) document.getElementById('cancelForm{{ $task->id }}').submit();">
                             ✕ Cancel
                         </button>
                         @endif
