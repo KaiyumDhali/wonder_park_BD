@@ -374,6 +374,11 @@ Route::get('work-orders/{workOrder}/pdf',
         Route::delete('leaves/{id}', 'cancelLeave')->whereNumber('id')->name('leaves.cancel');
         Route::get('ledger', 'ledger')->name('ledger');
 
+        $req = \App\Http\Controllers\StaffRequisitionController::class;
+        Route::get('requisitions', [$req, 'mine'])->name('requisitions');
+        Route::post('requisitions', [$req, 'store'])->name('requisitions.store');
+        Route::get('requisitions/{id}/pdf', [$req, 'myPdf'])->whereNumber('id')->name('requisitions.pdf');
+
         Route::get('tasks', [\App\Http\Controllers\MyTaskController::class, 'index'])->name('tasks');
         Route::get('tasks/{id}', [\App\Http\Controllers\MyTaskController::class, 'show'])->whereNumber('id')->name('tasks.show');
 
@@ -382,6 +387,15 @@ Route::get('work-orders/{workOrder}/pdf',
         Route::get('notices/{id}', [\App\Http\Controllers\AnnouncementNotificationController::class, 'show'])->whereNumber('id')->name('notices.show');
         Route::get('notices/{id}/file', [\App\Http\Controllers\AnnouncementNotificationController::class, 'file'])->whereNumber('id')->name('notices.file');
     });
+
+    // Staff requisition approval
+    Route::middleware('role:administrator|developer|Admin')->prefix('staff-requisitions')->name('staff_requisitions.')
+        ->controller(\App\Http\Controllers\StaffRequisitionController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{id}/pdf', 'pdf')->whereNumber('id')->name('pdf');
+            Route::post('{id}/approve', 'approve')->whereNumber('id')->name('approve');
+            Route::post('{id}/reject', 'reject')->whereNumber('id')->name('reject');
+        });
 
     // Employee login link
     Route::middleware('role:administrator|developer|Admin')->controller(\App\Http\Controllers\Employee\EmployeeLoginController::class)->group(function () {

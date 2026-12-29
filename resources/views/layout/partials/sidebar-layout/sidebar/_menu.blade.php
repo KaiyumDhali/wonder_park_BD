@@ -173,6 +173,12 @@
 
                 @hasanyrole('administrator|developer|Admin')
                     <div class="menu-item">
+                        <a class="menu-link {{ request()->routeIs('staff_requisitions.*') ? 'active' : '' }}" href="{{ route('staff_requisitions.index') }}">
+                            <i class="bi bi-clipboard-check fs-2"></i>
+                            <span class="menu-title ms-4">Requisition Approval</span>
+                        </a>
+                    </div>
+                    <div class="menu-item">
                         <a class="menu-link {{ request()->routeIs('employee_logins.*') ? 'active' : '' }}" href="{{ route('employee_logins.index') }}">
                             <i class="bi bi-person-lock fs-2"></i>
                             <span class="menu-title ms-4">Employee Login</span>

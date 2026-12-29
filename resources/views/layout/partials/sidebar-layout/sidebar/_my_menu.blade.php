@@ -46,3 +46,9 @@
                         <span class="menu-title ms-4">Ledger & Loan</span>
                     </a>
                 </div>
+<div class="menu-item">
+    <a class="menu-link {{ request()->routeIs('my.requisitions*') ? 'active' : '' }}" href="{{ route('my.requisitions') }}">
+        <i class="bi bi-file-earmark-text fs-2"></i>
+        <span class="menu-title ms-4">Requisition</span>
+    </a>
+</div>

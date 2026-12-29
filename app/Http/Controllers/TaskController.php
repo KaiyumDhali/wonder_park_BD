@@ -103,9 +103,28 @@ class TaskController extends Controller
     | CREATE
     |--------------------------------------------------
     */
-    public function create()
+    public function create(Request $request)
     {
-        return view('pages.tasks.create');
+        // Approved requisition theke ele form aage theke puron thakbe
+        $prefill = null;
+        if ($request->filled('requisition_id')) {
+            $r = \App\Models\StaffRequisition::where('status', 'approved')->whereNull('task_id')->find($request->integer('requisition_id'));
+            if ($r) {
+                $lines = $r->items()->map(fn ($i) => "- {$i->item}: {$i->qty} {$i->unit}")->implode("\n");
+                $prefill = [
+                    'requisition_id' => $r->id,
+                    'title'          => "{$r->number}: {$r->subject}",
+                    'description'    => trim($r->purpose . "\n" . $lines),
+                    'issue_date'     => date('Y-m-d'),
+                    'end_date'       => max($r->required_date->toDateString(), date('Y-m-d')),
+                    'budget'         => $r->total,
+                    'priority'       => $r->priority,
+                ];
+                $prefill = array_merge($prefill, array_intersect_key($request->old(), $prefill));
+            }
+        }
+
+        return view('pages.tasks.create', compact('prefill'));
     }
 
     /*
@@ -134,6 +153,11 @@ class TaskController extends Controller
         'status'      => 'pending',
         'created_by'  => auth()->id(),
     ]);
+
+    if ($request->filled('requisition_id')) {
+            \App\Models\StaffRequisition::whereKey($request->integer('requisition_id'))
+                ->where('status', 'approved')->whereNull('task_id')->update(['task_id' => $task->id]);
+        }
 
     $this->notify($task, 'created');
     return redirect()
