@@ -127,6 +127,14 @@
     transition: none !important;
     opacity: 1 !important;
 }
+/* My Panel box */
+.my-panel-box { border: 1px solid rgba(255,255,255,.35); border-radius: .75rem; background: rgba(0,0,0,.14); }
+.my-panel-box summary { display: flex; justify-content: space-between; align-items: center; padding: .85rem 1rem; color: #fff; font-weight: 700; cursor: pointer; list-style: none; }
+.my-panel-box summary::-webkit-details-marker { display: none; }
+.my-panel-box summary .bi { color: #fff; }
+.my-panel-box[open] summary { border-bottom: 1px solid rgba(255,255,255,.25); }
+.my-panel-box[open] summary .bi-chevron-down { transform: rotate(180deg); }
+.my-panel-items { padding: .35rem 0; }
 </style>
 
 <!--begin::sidebar menu-->
@@ -146,11 +154,17 @@
             $onlyEmployee = auth()->user()?->getRoleNames()->all() === ['employee'];
             $isLinked = \App\Models\Employee::where('user_id', auth()->id())->where('status', 1)->exists();
         @endphp
-        @if ($onlyEmployee || $isLinked)
-            @unless ($onlyEmployee)
-                <div class="px-6 pt-3 pb-1 text-white opacity-75 fw-bold fs-8 text-uppercase">My Panel</div>
-            @endunless
+        @if ($onlyEmployee)
             @include(config('settings.KT_THEME_LAYOUT_DIR').'/partials/sidebar-layout/sidebar/_my_menu')
+        @elseif ($isLinked)
+            {{-- Nijer menu alada box-e --}}
+            <details class="my-panel-box mb-4" @if (request()->routeIs('my.*')) open @endif>
+                <summary><span><i class="bi bi-person-circle me-3"></i>My Panel</span><i class="bi bi-chevron-down"></i></summary>
+                <div class="my-panel-items">
+                    @include(config('settings.KT_THEME_LAYOUT_DIR').'/partials/sidebar-layout/sidebar/_my_menu')
+                </div>
+            </details>
+            <div class="px-4 pb-2 text-white opacity-75 fw-bold fs-8 text-uppercase">Admin Menu</div>
         @endif
         @unless ($onlyEmployee)
 
