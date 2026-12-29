@@ -85,7 +85,9 @@ class StaffRequisitionController extends Controller
 
     public function approve($id)
     {
-        $this->decide($id, 'approved');
+        if (!$this->decide($id, 'approved')) {
+            return $this->alreadyDecided($id);
+        }
 
         return redirect()->route('staff_requisitions.show', $id)->with('success', 'Requisition approved. Item select kore task create korun.');
     }
@@ -93,18 +95,27 @@ class StaffRequisitionController extends Controller
     public function reject(Request $request, $id)
     {
         $data = $request->validate(['remarks' => 'nullable|string|max:255']);
-        $this->decide($id, 'rejected', $data['remarks'] ?? null);
+        if (!$this->decide($id, 'rejected', $data['remarks'] ?? null)) {
+            return $this->alreadyDecided($id);
+        }
 
         return back()->with('success', 'Requisition rejected.');
     }
 
     // pending thaklei shudhu, jate dui bar approve na hoy
-    private function decide($id, string $status, ?string $remarks = null): void
+    private function decide($id, string $status, ?string $remarks = null): bool
     {
-        $changed = StaffRequisition::whereKey($id)->where('status', 'pending')->update([
+        return (bool) StaffRequisition::whereKey($id)->where('status', 'pending')->update([
             'status' => $status, 'remarks' => $remarks, 'approved_by' => auth()->id(), 'approved_at' => now(),
         ]);
-        abort_unless($changed, 422, 'Ei requisition age-i approve/reject hoye geche.');
+    }
+
+    // double click ba purono tab theke ele error page na, message
+    private function alreadyDecided($id)
+    {
+        $r = StaffRequisition::findOrFail($id);
+
+        return redirect()->route('staff_requisitions.show', $r->id)->withErrors("Ei requisition age-i {$r->status} hoye geche.");
     }
 
     private function render(StaffRequisition $requisition)

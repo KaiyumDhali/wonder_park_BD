@@ -272,7 +272,9 @@ class MyController extends Controller
             ->where(fn ($q) => $q->whereNull('hr_status')->orWhere('hr_status', 0))
             ->where(fn ($q) => $q->whereNull('management_status')->orWhere('management_status', 0))
             ->delete();
-        abort_unless($deleted, 403, 'Ei leave ar cancel kora jabe na.');
+        if (!$deleted) {
+            return back()->withErrors('Ei leave ar cancel kora jabe na.');
+        }
 
         return back()->with('success', 'Leave cancelled.');
     }

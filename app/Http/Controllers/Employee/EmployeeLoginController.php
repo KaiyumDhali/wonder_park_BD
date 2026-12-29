@@ -25,7 +25,9 @@ class EmployeeLoginController extends Controller
 
     public function store(Request $request, Employee $employee)
     {
-        abort_if($employee->user_id && User::whereKey($employee->user_id)->exists(), 422, 'Already linked.');
+        if ($employee->user_id && User::whereKey($employee->user_id)->exists()) {
+            return back()->withErrors('Ei employee-r login age-i link kora ache.');
+        }
 
         $data = $request->validate([
             'user_id'  => 'nullable|integer|exists:users,id|unique:employees,user_id',
