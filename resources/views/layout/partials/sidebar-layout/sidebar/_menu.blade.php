@@ -171,21 +171,6 @@
         
 
 
-                @hasanyrole('administrator|developer|Admin')
-                    <div class="menu-item">
-                        <a class="menu-link {{ request()->routeIs('staff_requisitions.*') ? 'active' : '' }}" href="{{ route('staff_requisitions.index') }}">
-                            <i class="bi bi-clipboard-check fs-2"></i>
-                            <span class="menu-title ms-4">Requisition Approval</span>
-                        </a>
-                    </div>
-                    <div class="menu-item">
-                        <a class="menu-link {{ request()->routeIs('employee_logins.*') ? 'active' : '' }}" href="{{ route('employee_logins.index') }}">
-                            <i class="bi bi-person-lock fs-2"></i>
-                            <span class="menu-title ms-4">Employee Login</span>
-                        </a>
-                    </div>
-                @endhasanyrole
-
                 <!--begin:Menu Dashboards -->
                 <div class="menu-item menu-accordion {{ request()->routeIs('dashboard') ? 'here show' : '' }}">
                     <!--begin:Menu link-->
@@ -1878,9 +1863,9 @@
                 @endcanany
                 {{-- End: Attendance Menu item --}}
                 {{-- Add: HR Admin Setup Menu item --}}
-                @canany(['read timetable', 'read holiday'])
+                @if (auth()->user()->canAny(['read timetable', 'read holiday']) || auth()->user()->hasAnyRole(['administrator', 'developer', 'Admin']))
                     <div data-kt-menu-trigger="click"
-                        class="menu-item menu-accordion {{ request()->routeIs('work_time*', 'duty_assign*', 'promotion*', 'announcement*', 'holiday*') ? 'here show' : '' }}">
+                        class="menu-item menu-accordion {{ request()->routeIs('work_time*', 'duty_assign*', 'promotion*', 'announcement*', 'holiday*', 'staff_requisitions*', 'employee_logins*') ? 'here show' : '' }}">
                         <!--begin:Menu link-->
                         <span class="menu-link">
                             <i class="bi bi-card-list fs-2"></i>
@@ -1947,10 +1932,24 @@
                                 <!--end:Menu link-->
                             </div>
                             <!--end:Menu item-->
+                            @hasanyrole('administrator|developer|Admin')
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('staff_requisitions.*') ? 'active' : '' }}" href="{{ route('staff_requisitions.index') }}">
+                                    <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                                    <span class="menu-title">Requisition Approval</span>
+                                </a>
+                            </div>
+                            <div class="menu-item">
+                                <a class="menu-link {{ request()->routeIs('employee_logins.*') ? 'active' : '' }}" href="{{ route('employee_logins.index') }}">
+                                    <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                                    <span class="menu-title">Employee Login</span>
+                                </a>
+                            </div>
+                            @endhasanyrole
                         </div>
                         <!--end:Menu sub-->
                     </div>
-                @endcanany
+                @endif
                 {{-- End: HR Admin Setup Menu item --}}
 
                 {{-- Add: Employee payroll Menu item --}}
